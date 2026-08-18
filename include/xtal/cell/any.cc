@@ -232,6 +232,30 @@ TAG_("cell", "inference")
 }
 
 
+////////////////////////////////////////////////////////////////////////////////
+
+TAG_("cell", "operatoins")
+{
+	using T_foo = reinferred_t<union FOO, double>;
+	
+	TRY_("task")
+	{
+		T_foo bar(1);
+		T_foo baz(2);
+		auto  qux = bar + baz;
+		auto  qvx = bar + 2.0;
+		auto  qwx = 1.0 + baz;
+		static_assert(same_q<T_foo, decltype(qux)>);
+		static_assert(same_q<T_foo, decltype(qvx)>);
+		static_assert(same_q<T_foo, decltype(qwx)>);
+		TRUE_(3 == qux.head());
+		TRUE_(3 == qvx.head());
+		TRUE_(3 == qvx.head());
+
+	}
+}
+
+
 ///////////////////////////////////////////////////////////////////////////////
 }/////////////////////////////////////////////////////////////////////////////
 XTAL_ENV_(pop)

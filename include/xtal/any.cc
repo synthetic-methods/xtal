@@ -340,8 +340,8 @@ struct mix
 	public:
 
 		XTAL_VAL_(return,inline,let)
-		method(auto &&...xs)
-		const noexcept -> auto
+		method(auto &&...xs) const
+		noexcept -> auto
 		{
 			return (XTAL_REF_(xs) +...+ 0);
 		}
@@ -361,8 +361,8 @@ struct static_onset_mix
 
 		template <auto onset=0>
 		XTAL_VAL_(return,inline,let)
-		method(auto &&...xs)
-		const noexcept -> auto
+		method(auto &&...xs) const
+		noexcept -> auto
 		{
 			return (XTAL_REF_(xs) +...+ onset);
 		}

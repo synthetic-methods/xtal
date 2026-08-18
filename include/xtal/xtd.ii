@@ -308,8 +308,8 @@ public:
 	U exponent_part : Nx = Nx;
 	U     sign_part : Nz = Nz;
 
-	XTAL_VAL_(let) operator() ()
-	const noexcept {return bit_cast<T>(*this);}
+	XTAL_VAL_(let) operator() () const
+	noexcept {return bit_cast<T>(*this);}
 
 	XTAL_VAL_(new,explicit)
 	bit_flop(T o)
