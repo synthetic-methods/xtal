@@ -49,7 +49,7 @@ struct beheader
 		using S_::S_;
 
 		XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator L_,
-			[] (auto &&o) XTAL_0FN_(to) (qualify_f<S_>(XTAL_REF_(o)).tail()))
+			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).tail()))
 
 	public:// OPERATE
 

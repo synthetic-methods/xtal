@@ -45,7 +45,7 @@ template <class T                 >	struct   pack_item<T>    {using supertype = 
 template <class T, size_type I, size_type ...Is>
 struct   pack_item<T, I, Is...> : pack_item<pack_item_t<T, I>, Is...> {};
 
-template <fixed_valued_q T, size_type I> requires un_v<tuple_shaped_q<T>> struct pack_item<T        , I> {using supertype = T; using type =                typename fixed<T>::value_type;};
+template <fixed_valued_q T, size_type I> requires un_v<tuple_shaped_q<T>> struct pack_item<T        , I> {using supertype = T; using type =               typename fixed<T>::value_type;};
 template <tuple_shaped_q T, size_type I>                                  struct pack_item<T        , I> {using supertype = T; using type = std::tuple_element_t<I, based_t<T>>        ;};
 template <tuple_shaped_q T, size_type I>                                  struct pack_item<T       &, I> {using supertype = T; using type = std::tuple_element_t<I, based_t<T>>       &;};
 template <tuple_shaped_q T, size_type I>                                  struct pack_item<T const &, I> {using supertype = T; using type = std::tuple_element_t<I, based_t<T>> const &;};

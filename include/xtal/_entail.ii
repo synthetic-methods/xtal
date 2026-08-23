@@ -78,9 +78,6 @@ using _retail::          same_q;///< `Ts...` are identical modulo qualifiers.
 using _retail::          make_q;///< `Ts...` are constructible from `Ts[0]`.
 using _retail::          make_p;///< `T` is constructible from `Ts...`.
 
-using _retail::       qualify_s;///< Applies the qualifiers on `S` to `T`.
-using _retail::    disqualify_s;///< Applies the qualifiers on `S` to `T`.
-
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -180,7 +177,7 @@ using _retail::     fixed_shaped;
 using _retail::     fluid_shaped;
 using _retail::     fixed;
 using _retail::     fluid;
-template <          class ..._s>	XTAL_TYP_(ask)       array_valued_q	= (some_q<_s...> and...and _retail:: array_valued_q<_s>);
+template <          class ..._s>	XTAL_TYP_(ask)       extra_valued_q	= (some_q<_s...> and...and _retail:: extra_valued_q<_s>);
 template <          class ..._s>	XTAL_TYP_(ask)       inner_valued_q	= (some_q<_s...> and...and _retail:: inner_valued_q<_s>);
 template <          class ..._s>	XTAL_TYP_(ask)       under_valued_q	= (some_q<_s...> and...and _retail:: under_valued_q<_s>);
 template <          class ..._s>	XTAL_TYP_(ask)       fixed_valued_q	= (some_q<_s...> and...and _retail:: fixed_valued_q<_s>) and same_q<_retail:: fixed_valued_t<_s>...>;
@@ -203,10 +200,10 @@ template <          class ..._s>	XTAL_TYP_(let)           unstruct_t	=  common_t
 ////////////////////////////////////////////////////////////////////////////////
 // Ranged...
 
-template <          class ..._s>	XTAL_TYP_(ask)       scalar_array_q	= (some_q<_s...> and...and _retail::       scalar_array_q<_s>);
-template <          class ..._s>	XTAL_TYP_(ask)       vector_array_q	= (some_q<_s...> and...and _retail::       vector_array_q<_s>);
-template <          class ..._s>	XTAL_TYP_(ask)       matrix_array_q	= (some_q<_s...> and...and _retail::       matrix_array_q<_s>);
-template <          class ..._s>	XTAL_TYP_(ask)       tensor_array_q	= (some_q<_s...> and...and _retail::       tensor_array_q<_s>);
+template <          class ..._s>	XTAL_TYP_(ask)         extra_scalar_q	= (some_q<_s...> and...and _retail::       extra_scalar_q<_s>);
+template <          class ..._s>	XTAL_TYP_(ask)         extra_vector_q	= (some_q<_s...> and...and _retail::       extra_vector_q<_s>);
+template <          class ..._s>	XTAL_TYP_(ask)         extra_matrix_q	= (some_q<_s...> and...and _retail::       extra_matrix_q<_s>);
+template <          class ..._s>	XTAL_TYP_(ask)         extra_tensor_q	= (some_q<_s...> and...and _retail::       extra_tensor_q<_s>);
 
 using _retail::     wrappee_t;
 using _retail::     pointee_t;
@@ -310,27 +307,6 @@ template <       class ..._s>	XTAL_TYP_(ask)               quality_q	= (some_q<_
 
 
 ////////////////////////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////
-
-template <class Y>
-XTAL_VAL_(let)
-qualify_f = [] (auto &&x)
-XTAL_0FN -> decltype(auto) {
-	XTAL_IF0
-	XTAL_0IF (  fungible_q<decltype(x), Y>) {return      static_cast<   qualify_s<decltype(x), Y>>(x);}
-	XTAL_0IF (infungible_q<decltype(x), Y>) {return reinterpret_cast<   qualify_s<decltype(x), Y>>(x);}
-};
-template <class Y>
-XTAL_VAL_(let)
-disqualify_f = [] (auto &&x)
-XTAL_0FN -> decltype(auto) {
-	XTAL_IF0
-	XTAL_0IF (  fungible_q<decltype(x), Y>) {return      static_cast<disqualify_s<decltype(x), Y>>(x);}
-	XTAL_0IF (infungible_q<decltype(x), Y>) {return reinterpret_cast<disqualify_s<decltype(x), Y>>(x);}
-};
-
 
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////

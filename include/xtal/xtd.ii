@@ -63,83 +63,44 @@ XTAL_0FN_(to) (__builtin_bit_cast(T, s));// `constexpr`!
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
-template <class T, class ..._s > XTAL_TYP_(ask)  same_as      = (...and std::same_as<          T ,           _s >);
-template <class T, class ..._s > XTAL_TYP_(ask)  same_type_as = (...and std::same_as<XTAL_NOM_(T), XTAL_NOM_(_s)>);
-template <class T, class ..._s > XTAL_TYP_(ask)  same_size_as = (...and                 (sizeof(T) == sizeof(_s)));
+using  size_t = std::make_unsigned_t<std::size_t>;
+using ssize_t = std::  make_signed_t<std::size_t>;
 
+template <auto  N              > XTAL_TYP_(let)  constant     = std::integral_constant<decltype(N), N>;
+template <         auto  ...Ns > XTAL_TYP_(let)  constants    = std::integer_sequence<std::common_type_t<decltype(Ns)...>, Ns...>;
+template <class T              > XTAL_TYP_(new)  size_of      : constant<sizeof(std::remove_cvref_t<T>)> {};
+template <                     > XTAL_TYP_(new)  size_of<void>: constant<size_t(                    0 )> {};
+template <class T              > XTAL_VAL_(let)  size_of_v    = size_of<T>{}();
 
-////////////////////////////////////////////////////////////////////////////////
+template <                  class ..._s >	XTAL_TYP_(new)     is_fungible_with              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)     is_equivalent_to              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)      is_identical_to              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)      is_derived_from              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)        is_sized_like              : std:: true_type {};
 
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_reference                           {using type = T                  ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_reference  <S                 &, T> {using type = T                 &;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_reference  <S                &&, T> {using type = T                &&;};
+template <class S, class T              >	XTAL_TYP_(new)     is_fungible_with<S, T       > : std::disjunction<is_derived_from<T, S>,  is_derived_from<S, T>>  {};
+template <class S, class T              >	XTAL_TYP_(new)     is_equivalent_to<S, T       > : std::is_same   <std::remove_cvref_t<S>, std::remove_cvref_t<T>>  {};
+template <class S, class T              >	XTAL_TYP_(new)      is_identical_to<S, T       > : std::is_same   <                    S ,                     T >  {};
+template <class S, class T              >	XTAL_TYP_(new)      is_derived_from<S, T       > : std::is_base_of<std::remove_cvref_t<T>, std::remove_cvref_t<S>>  {};
+template <class S, class T              >	XTAL_TYP_(new)        is_sized_like<S, T       > : std::is_same   <          size_of  <S>,           size_of  <T>>  {};
 
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_volatile                            {using type = T                  ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_volatile   <S       volatile   , T> {using type = T       volatile   ;};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)     is_fungible_with<S, T, _s...> : std::conjunction< is_fungible_with<S, T>,   is_fungible_with<T, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)     is_equivalent_to<S, T, _s...> : std::conjunction< is_equivalent_to<S, T>,   is_equivalent_to<T, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_identical_to<S, T, _s...> : std::conjunction<  is_identical_to<S, T>,    is_identical_to<T, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_derived_from<S, T, _s...> : std::conjunction<  is_derived_from<S, T>,    is_derived_from<T, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)        is_sized_like<S, T, _s...> : std::conjunction<    is_sized_like<S, T>,      is_sized_like<T, _s...>> {};
 
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_const                               {using type = T                  ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_const      <S const            , T> {using type = T const            ;};
+template <                  class ..._s >	XTAL_VAL_(let)        fungible_with_v            = is_fungible_with<_s...>{}();
+template <                  class ..._s >	XTAL_VAL_(let)        equivalent_to_v            = is_equivalent_to<_s...>{}();
+template <                  class ..._s >	XTAL_VAL_(let)         identical_to_v            =  is_identical_to<_s...>{}();
+template <                  class ..._s >	XTAL_VAL_(let)         derived_from_v            =  is_derived_from<_s...>{}();
+template <                  class ..._s >	XTAL_VAL_(let)           sized_like_v            =    is_sized_like<_s...>{}();
 
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cv                                  {using type = T                  ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cv         <S const            , T> {using type = T const            ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cv         <S       volatile   , T> {using type = T       volatile   ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cv         <S const volatile   , T> {using type = T const volatile   ;};
-
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref                               {using type = T                  ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S const            , T> {using type = T const            ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S                &&, T> {using type = T                &&;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S const          &&, T> {using type = T const          &&;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S                 &, T> {using type = T                 &;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S const           &, T> {using type = T const           &;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S       volatile   , T> {using type = T       volatile   ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S const volatile   , T> {using type = T const volatile   ;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S       volatile &&, T> {using type = T       volatile &&;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S const volatile &&, T> {using type = T const volatile &&;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S       volatile  &, T> {using type = T       volatile  &;};
-template <class S, class  T    >	XTAL_TYP_(new)  qualify_cvref      <S const volatile  &, T> {using type = T const volatile  &;};
-
-template <class S, class  T    >	XTAL_TYP_(let)  qualify_reference_t = typename qualify_reference <S, std::remove_reference_t <T>>::type;
-template <class S, class  T    >	XTAL_TYP_(let)  qualify_volatile_t  = typename qualify_volatile  <S, std::remove_volatile_t  <T>>::type;
-template <class S, class  T    >	XTAL_TYP_(let)  qualify_const_t     = typename qualify_const     <S, std::remove_const_t     <T>>::type;
-template <class S, class  T    >	XTAL_TYP_(let)  qualify_cv_t        = typename qualify_cv        <S, std::remove_cv_t        <T>>::type;
-template <class S, class  T    >	XTAL_TYP_(let)  qualify_cvref_t     = typename qualify_cvref     <S, std::remove_cvref_t     <T>>::type;
-
-
-////////////////////////////////////////////////////////////////////////////////
-/*!
-\internal
-Replaces the correspond `std` definitions,
-overcoming the discrepancies between `LLVM` and `GNUC` (mainly for zero-length arrays).
-*/
-template <class T              >	XTAL_TYP_(new)  remove_all_extents           :  qualify_cvref<T, std::remove_all_extents_t<std::remove_cvref_t<T>>> {};
-#if XTAL_VER_(MSVC == 0)
-template <class U              >	XTAL_TYP_(new)  remove_all_extents  <U   [0]>:  remove_all_extents<U  > {};
-template <class U              >	XTAL_TYP_(new)  remove_all_extents  <U(&)[0]>:  remove_all_extents<U &> {};
-#endif
-template <class U, auto     N  >	XTAL_TYP_(new)  remove_all_extents  <U   [N]>:  remove_all_extents<U  > {};
-template <class U, auto     N  >	XTAL_TYP_(new)  remove_all_extents  <U(&)[N]>:  remove_all_extents<U &> {};
-template <class T              >	XTAL_TYP_(let)  remove_all_extents_t         =  typename remove_all_extents<T>::type;
-
-template <class T              >	XTAL_TYP_(new)  remove_extent                :  qualify_cvref<T, std::remove_extent_t<std::remove_cvref_t<T>>> {};
-#if XTAL_VER_(MSVC == 0)
-template <class U              >	XTAL_TYP_(new)  remove_extent       <U   [0]> {using type = U  ;};
-template <class U              >	XTAL_TYP_(new)  remove_extent       <U(&)[0]> {using type = U &;};
-#endif
-template <class U, auto     N  >	XTAL_TYP_(new)  remove_extent       <U   [N]> {using type = U  ;};
-template <class U, auto     N  >	XTAL_TYP_(new)  remove_extent       <U(&)[N]> {using type = U &;};
-template <class T              >	XTAL_TYP_(let)  remove_extent_t              =  typename remove_extent<T>::type;
-
-template <class T              >	XTAL_TYP_(new)         intent                :  std::integral_constant<std::size_t, 0> {};
-#if XTAL_VER_(MSVC == 0)
-template <class U              >	XTAL_TYP_(new)         intent       <U   [0]>:  std::integral_constant<std::size_t, 0> {};
-template <class U              >	XTAL_TYP_(new)         intent       <U(&)[0]>:  std::integral_constant<std::size_t, 0> {};
-#endif
-template <class U, auto     N  >	XTAL_TYP_(new)         intent       <U   [N]>:  std::integral_constant<std::size_t, N> {};
-template <class U, auto     N  >	XTAL_TYP_(new)         intent       <U(&)[N]>:  std::integral_constant<std::size_t, N> {};
-
-template <class T, unsigned N=0>	XTAL_TYP_(new)         extent                :  extent<remove_extent_t<T>, N - 1> {};
-template <class T              >	XTAL_TYP_(new)         extent       <T,   0U>:  intent<T> {};
-template <class T, unsigned N=0>	XTAL_VAL_(let)         extent_v              =  extent<T, N>::value;
+template <                  class ..._s >	XTAL_TYP_(ask)        fungible_with              = is_fungible_with<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)        equivalent_to              = is_equivalent_to<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)         identical_to              =  is_identical_to<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)         derived_from              =  is_derived_from<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)           sized_like              =    is_sized_like<_s...>{}();
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -205,9 +166,9 @@ template <class  T             >	XTAL_TYP_(ask)              trivial_xvalue   = 
 template <class  T             >	XTAL_TYP_(ask)              trivial_rvalue   =  trivial<T> and rvalue<T>;
 template <class  T             >	XTAL_TYP_(ask)              trivial_lvalue   =  trivial<T> and lvalue<T>;
 
-template <class  T             >	XTAL_TYP_(new)                decay            {using type = std::remove_cvref_t<T>; using value_type = std::remove_cvref_t<T>;};
-template <class  T             >	XTAL_TYP_(new)                decay_xvalue     {using type = std::remove_cvref_t<T>; using value_type = std::remove_cvref_t<T>;};
-template <lvalue T             >	XTAL_TYP_(new)                decay_xvalue<T>  {using type =                     T ; using value_type = decltype(&XTAL_ANY_(T));};
+template <class  T             >	XTAL_TYP_(new)                decay            {using type = std::decay_t<T>; using value_type = std::decay_t<T>;};
+template <class  T             >	XTAL_TYP_(new)                decay_xvalue     {using type = std::decay_t<T>; using value_type = std::decay_t<T>;};
+template <lvalue T             >	XTAL_TYP_(new)                decay_xvalue<T>  {using type =              T ; using value_type = decltype(&XTAL_ANY_(T));};
 template <class  T             >	XTAL_TYP_(new)        decay_nominal_xvalue   :  decay_xvalue <T> {};
 template <class  T             >	XTAL_TYP_(new)        decay_trivial_xvalue   :  decay_xvalue <T> {};
 template <nominal_lvalue T     >	XTAL_TYP_(new)        decay_nominal_xvalue<T>:  decay        <T> {};
@@ -217,6 +178,98 @@ template <class  T             >	XTAL_TYP_(let)                decay_t        = 
 template <class  T             >	XTAL_TYP_(let)                decay_xvalue_t =  typename         decay_xvalue<T>::type;
 template <class  T             >	XTAL_TYP_(let)        decay_nominal_xvalue_t =  typename decay_nominal_xvalue<T>::type;
 template <class  T             >	XTAL_TYP_(let)        decay_trivial_xvalue_t =  typename decay_trivial_xvalue<T>::type;
+
+
+////////////////////////////////////////////////////////////////////////////////
+
+template <class S, class T,   auto  ...Ns >	XTAL_TYP_(new)    qualify_reference   :                 qualify_reference<S, std::remove_reference_t <T>[Ns]...> {};///< Applies the qualifiers on `S` to `T[Ns]...`.
+template <class S, class T,   auto  ...Ns >	XTAL_TYP_(new)    qualify_volatile    :                 qualify_volatile <S, std::remove_volatile_t  <T>[Ns]...> {};///< Applies the qualifiers on `S` to `T[Ns]...`.
+template <class S, class T,   auto  ...Ns >	XTAL_TYP_(new)    qualify_const       :                 qualify_const    <S, std::remove_const_t     <T>[Ns]...> {};///< Applies the qualifiers on `S` to `T[Ns]...`.
+template <class S, class T,   auto  ...Ns >	XTAL_TYP_(new)    qualify_cv          :                 qualify_cv       <S, std::remove_cv_t        <T>[Ns]...> {};///< Applies the qualifiers on `S` to `T[Ns]...`.
+template <class S, class T,   auto  ...Ns >	XTAL_TYP_(new)    qualify_cvref       :                 qualify_cvref    <S, std::remove_cvref_t     <T>[Ns]...> {};///< Applies the qualifiers on `S` to `T[Ns]...`.
+template <class S, class T                >	XTAL_TYP_(new)    qualify_reference  <S                  , T>  {using type = std::remove_reference_t <T>                  ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_reference  <S                 &, T>  {using type = std::remove_reference_t <T>                 &;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_reference  <S                &&, T>  {using type = std::remove_reference_t <T>                &&;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_volatile   <S                  , T>  {using type = std::remove_volatile_t  <T>                  ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_volatile   <S       volatile   , T>  {using type = std::remove_volatile_t  <T>       volatile   ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_const      <S                  , T>  {using type = std::remove_const_t     <T>                  ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_const      <S const            , T>  {using type = std::remove_const_t     <T> const            ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cv         <S                  , T>  {using type = std::remove_cv_t        <T>                  ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cv         <S const            , T>  {using type = std::remove_cv_t        <T> const            ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cv         <S       volatile   , T>  {using type = std::remove_cv_t        <T>       volatile   ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cv         <S const volatile   , T>  {using type = std::remove_cv_t        <T> const volatile   ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S                  , T>  {using type = std::remove_cvref_t     <T>                  ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S const            , T>  {using type = std::remove_cvref_t     <T> const            ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S                &&, T>  {using type = std::remove_cvref_t     <T>                &&;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S const          &&, T>  {using type = std::remove_cvref_t     <T> const          &&;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S                 &, T>  {using type = std::remove_cvref_t     <T>                 &;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S const           &, T>  {using type = std::remove_cvref_t     <T> const           &;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S       volatile   , T>  {using type = std::remove_cvref_t     <T>       volatile   ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S const volatile   , T>  {using type = std::remove_cvref_t     <T> const volatile   ;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S       volatile &&, T>  {using type = std::remove_cvref_t     <T>       volatile &&;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S const volatile &&, T>  {using type = std::remove_cvref_t     <T> const volatile &&;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S       volatile  &, T>  {using type = std::remove_cvref_t     <T>       volatile  &;};
+template <class S, class T                >	XTAL_TYP_(new)    qualify_cvref      <S const volatile  &, T>  {using type = std::remove_cvref_t     <T> const volatile  &;};
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let)    qualify_reference_t =       typename  qualify_reference<                     S , T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let)    qualify_volatile_t  =       typename  qualify_volatile <                     S , T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let)    qualify_const_t     =       typename  qualify_const    <                     S , T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let)    qualify_cv_t        =       typename  qualify_cv       <                     S , T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let)    qualify_cvref_t     =       typename  qualify_cvref    <                     S , T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let)    qualify_t           =       typename  qualify_cvref    <                     S , T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let) disqualify_reference_t =       typename  qualify_reference<dereference_rvalue_t<S>, T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let) disqualify_volatile_t  =       typename  qualify_volatile <dereference_rvalue_t<S>, T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let) disqualify_const_t     =       typename  qualify_const    <dereference_rvalue_t<S>, T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let) disqualify_cv_t        =       typename  qualify_cv       <dereference_rvalue_t<S>, T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let) disqualify_cvref_t     =       typename  qualify_cvref    <dereference_rvalue_t<S>, T, Ns...>::type;
+template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let) disqualify_t           =       typename  qualify_cvref    <dereference_rvalue_t<S>, T, Ns...>::type;
+
+template <class T>
+XTAL_VAL_(let)    qualify_cast = [] (auto &&s)
+XTAL_0FN -> decltype(auto) {
+	using R =         qualify_t<decltype(s), T>;
+	if constexpr (fungible_with<decltype(s), T>) {return      static_cast<R>(XTAL_REF_(s));}
+	else                                         {return reinterpret_cast<R>(XTAL_REF_(s));}
+};
+template <class T>
+XTAL_VAL_(let) disqualify_cast = [] (auto &&s)
+XTAL_0FN -> decltype(auto) {
+	using R =      disqualify_t<decltype(s), T>;
+	if constexpr (fungible_with<decltype(s), T>) {return      static_cast<R>(XTAL_REF_(s));}
+	else                                         {return reinterpret_cast<R>(XTAL_REF_(s));}
+};
+
+
+////////////////////////////////////////////////////////////////////////////////
+/*!
+\internal
+Replaces the correspond `std` definitions,
+overcoming the discrepancies between `LLVM` and `GNUC` (mainly for zero-length arrays).
+*/
+template <class T                       >	XTAL_TYP_(let)    subscript_t             =  qualify_cvref_t<T, decltype(*XTAL_ANY_(T))>;
+template <class T                       >	XTAL_TYP_(ask)    subscripted             =  not std::same_as<subscript_t<T>, T>;// Dodgy, but works for `[0]`...
+
+template <class T                       >	XTAL_TYP_(new)  remove_extent             :  constant<(ssize_t) std::extent_v<std::remove_cvref_t<T>>> {using type =             T ;};
+template <subscripted T                 >	XTAL_TYP_(new)  remove_extent   <T       >:  constant<(ssize_t) std::extent_v<std::remove_cvref_t<T>>> {using type = subscript_t<T>;};
+template <class T                       >	XTAL_TYP_(let)  remove_extent_t =  typename  remove_extent<T >::type;
+template <                  class ...Ts >	XTAL_VAL_(let)  remove_extent_v = (ssize_t) (remove_extent<Ts>::value +...+ 0);
+template <class T, unsigned Z=0         >	XTAL_TYP_(new)         extent             :        extent<remove_extent_t<T>, Z - 1> {};
+template <class T                       >	XTAL_TYP_(new)         extent   <T, 0U   >: remove_extent<                T        > {};
+template <class T, unsigned Z=0         >	XTAL_VAL_(let)         extent_v           = extent<T, Z>::value;
+
+template <class T,          auto  ...Ns >	XTAL_TYP_(new) remove_extents             :  std::integer_sequence<ssize_t, Ns...> {using type = T;};
+template <subscripted T,    auto  ...Ns >	XTAL_TYP_(new) remove_extents   <T, Ns...>:  remove_extents<remove_extent_t<T>, Ns..., remove_extent_v<T>> {};
+template <class T                       >	XTAL_TYP_(let) remove_extents_t =  typename  remove_extents<T >::type;
+template <                  class ...Ts >	XTAL_VAL_(let) remove_extents_v = (ssize_t) (remove_extents<Ts>::size() +...+ 0);
+template <                  class ...Ts >	XTAL_VAL_(let)           rank_v           =  remove_extents_v<Ts...>;
+
+template <                  class ...Ts >	XTAL_TYP_(ask)         unranked           =  (...and (0 == rank_v<Ts>));
+template <                  class ...Ts >	XTAL_TYP_(ask)           ranked           =  (...and (1 <= rank_v<Ts>));
+template <class T, class Y=T            >	XTAL_TYP_(ask)           ranked_zero      =                             unranked<T, Y>;
+template <class T, class Y=T            >	XTAL_TYP_(ask)           ranked_equal     =  rank_v<T> == rank_v<Y> and   ranked<T, Y>;
+template <class T, class Y=T            >	XTAL_TYP_(ask)           ranked_below     =  rank_v<T> == rank_v<Y> + 1;
+template <class T, class Y=T            >	XTAL_TYP_(ask)           ranked_above     =  rank_v<T> == rank_v<Y> - 1;
+template <class T, class Y=T            >	XTAL_TYP_(ask)           ranked_under     =  rank_v<T> <  rank_v<Y>;
+template <class T, class Y=T            >	XTAL_TYP_(ask)           ranked_over      =  rank_v<T>  > rank_v<Y>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -239,7 +292,7 @@ signed_cast(auto const f)
 noexcept -> auto
 {
 	using F = XTAL_ALL_(f);
-	if constexpr (same_type_as<T, void> or same_size_as<T, F>) {
+	if constexpr (equivalent_to<T, void> or sized_like<T, F>) {
 		XTAL_IF0
 		XTAL_0IF (    trivially_evaluable<F>) {return   signed_cast                    (f());}
 		XTAL_0IF (std::   signed_integral<F>) {return                                   f   ;}
@@ -256,7 +309,7 @@ unsigned_cast(auto const f)
 noexcept -> auto
 {
 	using F = XTAL_ALL_(f);
-	if constexpr (same_type_as<T, void> or same_size_as<T, F>) {
+	if constexpr (equivalent_to<T, void> or sized_like<T, F>) {
 		XTAL_IF0
 		XTAL_0IF (    trivially_evaluable<F>) {return unsigned_cast                    (f());}
 		XTAL_0IF (std:: unsigned_integral<F>) {return                                   f   ;}
@@ -330,10 +383,10 @@ public:
 	XTAL_VAL_(copy)   (bit_flop, noexcept=default)
 
 };
-template <std::integral T, int Nm, int Nx, int Nz> requires same_size_as<XTAL_STD_flt_2, T>
+template <std::integral T, int Nm, int Nx, int Nz> requires sized_like<XTAL_STD_flt_2, T>
 struct         bit_flop<T,     Nm,     Nx,     Nz> :         bit_flop   <XTAL_STD_flt_2, Nm, Nx, Nz> {};
 
-template <std::integral T, int Nm, int Nx, int Nz> requires same_size_as<XTAL_STD_flt_3, T>
+template <std::integral T, int Nm, int Nx, int Nz> requires sized_like<XTAL_STD_flt_3, T>
 struct         bit_flop<T,     Nm,     Nx,     Nz> :         bit_flop   <XTAL_STD_flt_3, Nm, Nx, Nz> {};
 
 
@@ -376,7 +429,7 @@ noexcept -> T
 	}
 };
 XTAL_VAL_(let) copysign = [] XTAL_1FN_(call) (XTAL_NYM_(copysign));
-static_assert(same_type_as<float, XTAL_ALL_(copysign(1.F, 1.F))>);
+static_assert(equivalent_to<float, XTAL_ALL_(copysign(1.F, 1.F))>);
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -420,7 +473,7 @@ struct plus_multiplies<void>
 			return                              XTAL_REF_(y)* XTAL_REF_(x)+ XTAL_REF_(w)  ;
 		}
 	#if   XTAL_SYS_(FMA) and XTAL_SYS_(builtin)
-		XTAL_0IF     (requires {{__builtin_fma(y, x, w)} -> same_type_as<Z>;}) {
+		XTAL_0IF     (requires {{__builtin_fma(y, x, w)} -> equivalent_to<Z>;}) {
 			return                __builtin_fma(XTAL_REF_(y), XTAL_REF_(x), XTAL_REF_(w)) ;
 		}
 		XTAL_0IF     (requires {{__builtin_fma(y, x, w)}                   ;}) {
@@ -428,7 +481,7 @@ struct plus_multiplies<void>
 		}
 	#endif
 	#if   XTAL_SYS_(FMA)
-		XTAL_0IF     (requires {{          fma(y, x, w)} -> same_type_as<Z>;}) {
+		XTAL_0IF     (requires {{          fma(y, x, w)} -> equivalent_to<Z>;}) {
 			return                          fma(XTAL_REF_(y), XTAL_REF_(x), XTAL_REF_(w)) ;
 		}
 		XTAL_0IF     (requires {{          fma(y, x, w)}                    ;}) {

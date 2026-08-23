@@ -20,7 +20,7 @@ static_assert(complete_q<couple_t<float, double>>);
 
 //atic_assert(atomic_q<couple_t<float[2]>>);
 
-static_assert(fungible_q<std::array<float, 2>,
+static_assert(xtd::fungible_with<std::array<float, 2>,
 	XTAL_ALL_(XTAL_ANY_(couple_t<float(&)[2]>)*XTAL_ANY_(couple_t<float(&)[2]>))>
 );
 

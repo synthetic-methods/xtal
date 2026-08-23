@@ -1,11 +1,11 @@
 #pragma once
 #include "./any.cc"
-#include "./quantity.hh"// testing...
+
+#include "../occur/all.cc"
 
 
 
-
-
+#include "./quantity.hh"
 XTAL_ENV_(push)
 namespace xtal::atom::_test
 {/////////////////////////////////////////////////////////////////////////////////
@@ -36,6 +36,10 @@ TAG_("atom", "quantity")
 	using Z3 = quantity_plus_multiplies_t<int[3]>;
 	using Z4 = quantity_plus_multiplies_t<int[4]>;
 	
+	using foo = occur::reinferred_t<class A_level, typename bond::fit<>::alpha_type>;
+	using bar = quantity_t<xtd::plus_multiplies<foo>[1]>;
+	using baz = typename bar::template form_t<foo, foo>;
+
 	TRY_("partial construction")
 	{
 		A4 d4{1000};

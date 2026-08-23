@@ -30,9 +30,6 @@ template <class U, auto  N, auto  ...Ns> struct   quantify<U(&)[N][Ns]...> : qua
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <scalar_array_q ...Us> requires same_q<Us...>
-struct quantify<Us ...> : quantify<common_t<Us...>[sizeof...(Us)]>
-{};
 template <class ...Us>
 struct quantify
 {
@@ -115,7 +112,7 @@ struct quantify
 		noexcept -> decltype(auto)
 		{
 			return [&] <auto ...I>(bond::seek_in_t<I...>)
-				XTAL_0FN_(to) (S_::reform(zip_from<f, I>(   ts...)  ...)) (bond::seek_to_t<size> {});
+				XTAL_0FN_(to) (S_::form_f(zip_from<f, I>(   ts...)  ...)) (bond::seek_to_t<size> {});
 		}
 		/*!
 		\brief  	Evaluates `f` across `s[*], ts[*]...`.
@@ -265,8 +262,9 @@ struct quantify
 			return twin().template negate<N_ind>();
 		}
 
-		XTAL_VAL_(return,inline,let) operator - () noexcept -> auto requires requires (U_ u) {-u;}{return zip_with<[] (           auto const &u) XTAL_0FN_(to) (-u)>();}
-		XTAL_VAL_(return,inline,let) operator ~ () noexcept -> auto requires requires (U_ u) {~u;}{return zip_with<[] (integral_q auto const &u) XTAL_0FN_(to) (~u)>();}
+		XTAL_VAL_(return,inline,get) operator + () const noexcept                               {return                                                            self() ;}
+		XTAL_VAL_(return,inline,get) operator - () const noexcept requires requires (U_ u) {-u;}{return zip_from<[] (           auto const &u) XTAL_0FN_(to) (-u)>(self());}
+		XTAL_VAL_(return,inline,get) operator ~ () const noexcept requires requires (U_ u) {~u;}{return zip_from<[] (integral_q auto const &u) XTAL_0FN_(to) (~u)>(self());}
 
 	//	TODO: Restrict scalar-distribution to multiplicative/conjunctive operations?
 
@@ -324,6 +322,9 @@ struct quantify
 	using type = bond::derive_t<homotype>;
 
 };
+template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
+struct quantify<Us ...> : bond::devise_condensed_s<quantify, Us...>
+{};
 
 
 ////////////////////////////////////////////////////////////////////////////////

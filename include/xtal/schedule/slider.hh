@@ -51,7 +51,7 @@ struct slider
 				using V_limits = std::numeric_limits<delay_type>;
 				using U_layout = typename R_::event_type::layout_type;
 				using U_hold = typename fluid<U_layout>::value_type;
-				using U_ramp = atom::differential_t<atom::qualify_s<U_layout, std::plus>>;
+				using U_ramp = atom::differential_plus_t<U_layout>;
 				using E_hold = flow::cue_s<U_hold>;
 				using E_ramp = flow::cue_s<U_ramp>;
 				using E_pipe = typename S_::template spool_t<E_ramp>;

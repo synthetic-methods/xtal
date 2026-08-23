@@ -20,7 +20,7 @@ namespace xtal::bond
 \todo  	Ensure that `depose` works with the `atom` types,
          and that the resulting types can be recast.
 */
-template <class ...Ts>
+template <class ...>
 struct depose
 {
 	template <class V>
@@ -39,7 +39,7 @@ struct depose<T_<U>> : depose<U>
 	using    type = U;
 
 };
-template <template <class> class T_, vector_array_q W>
+template <template <class> class T_, extra_vector_q W>
 struct depose<T_<W>> : depose<xtd::remove_extent_t<W>>
 {
 	template <class V>

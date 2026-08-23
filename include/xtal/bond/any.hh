@@ -79,7 +79,7 @@ struct define
 		self_f(auto &&o)
 		noexcept -> decltype(auto)
 		{
-			return qualify_f<Y>(XTAL_REF_(o));
+			return xtd::qualify_cast<Y>(XTAL_REF_(o));
 		}
 		XTAL_FN1_(go) (template <class Y=T> XTAL_VAL_(return,inline,get) self, self_f<Y>)///<\returns	A reference to `*this` with type `Y=T`.
 		XTAL_FN1_(go) (template <class Y=T> XTAL_VAL_(return,inline,let) twin, self_f<Y>)///<\returns	A copy      of `*this` with type `Y=T`.

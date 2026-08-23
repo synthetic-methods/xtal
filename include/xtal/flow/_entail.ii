@@ -73,11 +73,11 @@ struct   packed
 	using type = subtype<any_t<>>;
 
 };
-template <vector_array_q A, typename ...As> requires (1 == xtd::extent_v<A>)
+template <extra_vector_q A, typename ...As> requires (1 == xtd::extent_v<A>)
 struct   packed<A, As...> : packed<                                               xtd::remove_extent_t<A>, As...>
 {
 };
-template <vector_array_q A, typename ...As> requires (2 <= xtd::extent_v<A>)
+template <extra_vector_q A, typename ...As> requires (2 <= xtd::extent_v<A>)
 struct   packed<A, As...> : packed<xtd::remove_extent_t<A>[xtd::extent_v<A> - 1], xtd::remove_extent_t<A>, As...>
 {
 };

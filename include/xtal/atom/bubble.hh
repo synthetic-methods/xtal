@@ -13,17 +13,17 @@ namespace xtal::atom
 /*!
 \brief   Applies the template to the `value_type` of the provided `subtype`.
 */
-template <template <class> class F_>
-struct qualify;
+template <         template <class> class F_>
+XTAL_TYP_(new) bubble;
 
 template <class U, template <class> class F_>
-using qualify_s = bond::compose_s<U, qualify<F_>>;
+XTAL_TYP_(let) bubble_s = bond::compose_s<U, bubble<F_>>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
 template <template <class> class F_>
-struct qualify
+struct bubble
 {
 	template <class U>
 	class epitype
@@ -32,7 +32,7 @@ struct qualify
 		using type = F_<U>;
 
 	};
-	template <vector_array_q W>
+	template <extra_vector_q W>
 	class epitype<W>
 	{
 		XTAL_VAL_(set) N = xtd::        extent_v<W>;
@@ -47,11 +47,12 @@ struct qualify
 	template <bucket_q W>
 	class epitype<W>
 	{
+		template <auto ...I>
+		XTAL_VAL_(set) type_function(bond::seek_in_t<I...>) ->
+			typename W::template form_t<F_<std::tuple_element_t<I, W>>...>;// TODO: Use `coelement`?
+
 	public:
-		using type
-		=	XTAL_ALL_([]<auto ...I> (bond::seek_in_t<I...>)
-			XTAL_0FN_(to) (typename W::template form_t<F_<std::tuple_element_t<I, W>>...>{})
-				(bond::seek_to_t<std::tuple_size_v<W>>{}));
+		XTAL_TYP_(set) type = XTAL_ALL_(type_function(bond::seek_to_t<std::tuple_size_v<W>>{}));
 
 	};
 

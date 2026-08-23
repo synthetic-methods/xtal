@@ -1,7 +1,7 @@
 #pragma once
 #include "./any.hh"
-#include "./qualify.hh"
 #include "./quantity.hh"
+
 
 
 
@@ -44,9 +44,6 @@ noexcept -> decltype(auto)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <scalar_array_q ...Us> requires same_q<Us...>
-struct couple<Us ...> : couple<common_t<Us...>[sizeof...(Us)]>
-{};
 template <class ...Us>
 struct couple
 {
@@ -203,7 +200,7 @@ struct couple
 		{
 			auto const &e0 = S_::template element<0>();
 			auto const &e1 = S_::template element<1>();
-			return S_::reform(e1, e0);
+			return S_::form_f(e1, e0);
 		}
 		XTAL_VAL_(return,inline,let)
 		flipped(simplex_field_q auto const side) const
@@ -213,7 +210,7 @@ struct couple
 			auto const &e1 = S_::template element<1>();
 			auto const  f0 =   half*(e0 + e1);
 			auto const  f1 =   side*(f0 - e1);
-			return S_::reform(f0 + f1, f0 - f1);
+			return S_::form_f(f0 + f1, f0 - f1);
 		}
 
 		/*!
@@ -268,7 +265,7 @@ struct couple
 			auto const &x = self().template element<0>();
 			auto const &y = self().template element<1>();
 			XTAL_IF0
-			XTAL_0IF (N_dir ==  0) {return S_::reform(x + y, x - y);}
+			XTAL_0IF (N_dir ==  0) {return S_::form_f(x + y, x - y);}
 			XTAL_0IF (N_dir ==  1) {return x + y;}
 			XTAL_0IF (N_dir == -1) {return x - y;}
 		}
@@ -316,6 +313,9 @@ struct couple
 	using type = bond::derive_t<homotype>;
 
 };
+template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
+struct couple<Us ...> : bond::devise_condensed_s<couple, Us...>
+{};
 
 
 ////////////////////////////////////////////////////////////////////////////////

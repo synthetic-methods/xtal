@@ -164,7 +164,7 @@ struct defer
 		*/
 		XTAL_FN0_(go) (template <class ..._s>// requires requires {S_::template head<_s...>().      head();}
 		XTAL_VAL_(return,inline,get)
-		headed, [] (auto &&o) XTAL_0FN_(to) (qualify_f<S_>(XTAL_REF_(o)).
+		headed, [] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).
 			template head<_s...>().head()))
 
 		/*!
@@ -172,7 +172,7 @@ struct defer
 		*/
 		XTAL_FN0_(go) (template <class ..._s>// requires requires {S_::template self<_s...>().tail().head();}
 		XTAL_VAL_(return,inline,get)
-		tailed, [] (auto &&o) XTAL_0FN_(to) (qualify_f<S_>(XTAL_REF_(o)).
+		tailed, [] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).
 			template self<_s...>().tail().head()))
 
 		/*!

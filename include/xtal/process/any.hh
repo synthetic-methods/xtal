@@ -184,7 +184,7 @@ struct define
 				:	subtype{T{}, XTAL_REF_(xs)...}
 				{}
 				XTAL_VAL_(new,explicit)
-				subtype(fungible_q<S_> auto &&t, Xs &&...xs)
+				subtype(xtd::fungible_with<S_> auto &&t, Xs &&...xs)
 				noexcept
 				:	R_(XTAL_REF_(t), XTAL_REF_(xs)...)
 				{}

@@ -79,7 +79,7 @@ struct define
 
 				XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U_,
 					[] (auto &&o) XTAL_0FN_(to)
-						(qualify_f<R_>(XTAL_REF_(o)).head()))
+						(xtd::qualify_cast<R_>(XTAL_REF_(o)).head()))
 
 			public:// FLOW
 
@@ -268,8 +268,8 @@ struct define
 				XTAL_VAL_(return,inline,let)
 				method(auto &&...oo),
 				noexcept -> decltype(auto)
-				requires XTAL_TRY_(to) (qualify_f<R_>(*this).template method<Ns...>
-					(qualify_f<R_>(*this).template headed<T>(), XTAL_REF_(oo)...)))
+				requires XTAL_TRY_(to) (xtd::qualify_cast<R_>(*this).template method<Ns...>
+					(xtd::qualify_cast<R_>(*this).template headed<T>(), XTAL_REF_(oo)...)))
 
 			};
 		};
@@ -295,8 +295,8 @@ struct define
 				XTAL_VAL_(return,inline,let)
 				method(auto &&...oo),
 				noexcept -> decltype(auto)
-				requires XTAL_TRY_(to) (qualify_f<R_>(*this).template method<Ns...>
-					(XTAL_REF_(oo)..., qualify_f<R_>(*this).template headed<T>())))
+				requires XTAL_TRY_(to) (xtd::qualify_cast<R_>(*this).template method<Ns...>
+					(XTAL_REF_(oo)..., xtd::qualify_cast<R_>(*this).template headed<T>())))
 
 			};
 		};

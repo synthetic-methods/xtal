@@ -32,7 +32,7 @@ template <class       W >	concept    member_q = xtd::nominal_xvalue<W>;
 template <class       W >	concept    member_q = xtd::nominal_xvalue<W> or iterable_q<W> and xtd::ranges::borrowed_range<based_t<W>>;
 template <class       W >	concept dismember_q = not member_q<W>;
 
-template <class       W >	struct     member    {using type = typename xtd::          decay<W>::value_type;};
+template <class       W >	struct     member    {using type = typename xtd::decay       <W>::value_type;};
 template <dismember_q W >	struct     member<W> {using type = typename xtd::decay_xvalue<W>::value_type;};
 template <class       W >	using      member_t =              typename member<W>::type;
 /*!
@@ -144,9 +144,9 @@ struct navigate
 		using T_self = typename S::self_type;
 		using U_head = typename S::head_type;
 
-		template <class ...               > struct duped       {using type = S;};
-		template <class Y, fungible_q<S> X> struct duped<Y, X> {using type = X;};
-		template <class Y                 > struct duped<Y   > {using type = Y;};
+		template <class ...                       > struct duped       {using type = S;};
+		template <class Y, xtd::fungible_with<S> X> struct duped<Y, X> {using type = X;};
+		template <class Y                         > struct duped<Y   > {using type = Y;};
 
 		template <class ..._s>
 		struct duper        :             duped<_s...> {};
@@ -186,8 +186,8 @@ struct navigate
 		noexcept -> decltype(auto)
 		{
 			XTAL_IF0
-			XTAL_0IF (none_q<_s...>) {return qualify_f<        S    >(XTAL_REF_(o)).head(XTAL_REF_(oo)...);}
-			XTAL_0IF (some_q<_s...>) {return qualify_f<head_s<_s...>>(XTAL_REF_(o)).head(XTAL_REF_(oo)...);}
+			XTAL_0IF (none_q<_s...>) {return xtd::qualify_cast<        S    >(XTAL_REF_(o)).head(XTAL_REF_(oo)...);}
+			XTAL_0IF (some_q<_s...>) {return xtd::qualify_cast<head_s<_s...>>(XTAL_REF_(o)).head(XTAL_REF_(oo)...);}
 		}
 		XTAL_FN1_(go) (template <class ..._s> requires complete_q<self_s<_s...>> XTAL_VAL_(return,inline,get) self, self_f<_s...>)
 		XTAL_FN1_(go) (template <class ..._s> requires complete_q<head_t<_s...>> XTAL_VAL_(return,inline,get) head, head_f<_s...>)

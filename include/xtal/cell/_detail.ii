@@ -102,7 +102,7 @@ struct refine_head
 		\brief  	Implicit conversion to the singleton kernel-type.
 		*/
 		XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U_,
-			[] (auto &&o) XTAL_0FN_(to) (qualify_f<S_>(XTAL_REF_(o)).head()))
+			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
 
 	};
 };

@@ -145,14 +145,14 @@ static_assert(cardinal_q<typename fluid<cardinal_constant_t<2>>::value_type>);
 static_assert( ordinal_q<typename fluid< ordinal_constant_t<2>>::value_type>);
 
 
-static_assert(std::same_as<disqualify_s<const float( &)[2]>, const float( &)[2]>);
-static_assert(std::same_as<disqualify_s<      float( &)[2]>,       float( &)[2]>);
-static_assert(std::same_as<disqualify_s<const float    [2]>, const float    [2]>);
-static_assert(std::same_as<disqualify_s<      float    [2]>,       float    [2]>);
+static_assert(std::same_as<xtd::disqualify_t<const float( &)[2]>, const float( &)[2]>);
+static_assert(std::same_as<xtd::disqualify_t<      float( &)[2]>,       float( &)[2]>);
+static_assert(std::same_as<xtd::disqualify_t<const float    [2]>, const float    [2]>);
+static_assert(std::same_as<xtd::disqualify_t<      float    [2]>,       float    [2]>);
 //\
-static_assert(std::same_as<disqualify_s<const float(&&)[2]>,       float    [2]>);
-static_assert(std::same_as<disqualify_s<const float(&&)[2]>, const float    [2]>);
-static_assert(std::same_as<disqualify_s<      float(&&)[2]>,       float    [2]>);
+static_assert(std::same_as<xtd::disqualify_t<const float(&&)[2]>,       float    [2]>);
+static_assert(std::same_as<xtd::disqualify_t<const float(&&)[2]>, const float    [2]>);
+static_assert(std::same_as<xtd::disqualify_t<      float(&&)[2]>,       float    [2]>);
 
 static_assert(std::same_as<const std::array<float,   2> & , typename destruct<const float(&)[2]>::      type>);
 static_assert(std::same_as<       std::array<float,   2> & , typename destruct<      float(&)[2]>::      type>);
@@ -202,7 +202,7 @@ static_assert(std::same_as<      int(&&)[2][2], decltype(restruct_f(XTAL_ANY_(  
 static_assert(std::same_as<const int(&&)[2][2], decltype(restruct_f(XTAL_ANY_(const std::complex<int>   [2])))>);
 
 
-static_assert(array_valued_q<const std::complex<float>(&)[2]>);
+static_assert(extra_valued_q<const std::complex<float>(&)[2]>);
 static_assert(fixed_valued_q<const std::complex<float>(&)[2]>);
 static_assert(fixed_shaped_q<const std::complex<float>(&)[2]>);
 static_assert(       fixed_q<const std::complex<float>(&)[2]>);
@@ -239,17 +239,17 @@ static_assert(same_q<xtd::remove_extent_t<const int   [1][2][3]>, const int   [2
 //atic_assert(same_q<xtd::remove_extent_t<const int(&)[0][2][3]>, const int(&)[2][3]>);
 static_assert(same_q<xtd::remove_extent_t<const int(&)[1][2][3]>, const int(&)[2][3]>);
 
-//atic_assert(same_q<xtd::remove_all_extents_t<const int   [0][2][3]>, const int  >);
-static_assert(same_q<xtd::remove_all_extents_t<const int   [1][2][3]>, const int  >);
-//atic_assert(same_q<xtd::remove_all_extents_t<const int(&)[0][2][3]>, const int &>);
-static_assert(same_q<xtd::remove_all_extents_t<const int(&)[1][2][3]>, const int &>);
+//atic_assert(same_q<xtd::remove_extents_t<const int   [0][2][3]>, const int  >);
+static_assert(same_q<xtd::remove_extents_t<const int   [1][2][3]>, const int  >);
+//atic_assert(same_q<xtd::remove_extents_t<const int(&)[0][2][3]>, const int &>);
+static_assert(same_q<xtd::remove_extents_t<const int(&)[1][2][3]>, const int &>);
 
 
 //atic_assert( array_shaped_q<int[0][2][3]>);
 static_assert( array_shaped_q<int[1][2][3]>);
 
-//atic_assert( array_valued_q<int[0][2][3]>);
-static_assert( array_valued_q<int[1][2][3]>);
+//atic_assert( extra_valued_q<int[0][2][3]>);
+static_assert( extra_valued_q<int[1][2][3]>);
 
 //atic_assert( antecedent_q<int[0][2][3]>);
 static_assert(intercedent_q<int[1][2][3]>);

@@ -126,7 +126,7 @@ struct cursor<T>
 			if (s == t) {
 				return 1;
 			}
-			else if constexpr (fungible_q<T, decltype(t)>) {
+			else if constexpr (xtd::fungible_with<T, decltype(t)>) {
 				s = t;
 				return 0;
 			}

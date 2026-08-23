@@ -12,30 +12,30 @@ namespace xtal::bond
 /////////////////////////////////////////////////////////////////////////////////
 /*!
 \brief
-Binds the derived `(?sub)?type`s with the CRTP-template `template <class T> class Y`.
+Binds the derived `(?sub)?type`s with the CRTP-template `template <class T> class _t`.
 */
-template <         template <class> class Y>	struct  derive;
-template <         template <class> class Y>	using   derive_t	=  typename derive<Y>::type;
-template <class S, template <class> class Y>	using   derive_s	=  bond::compose_s<S, derive<Y>>;
+template <         template <class> class _t>	struct  derive;
+template <         template <class> class _t>	using   derive_t	=  typename derive<_t>::type;
+template <class S, template <class> class _t>	using   derive_s	=  bond::compose_s<S, derive<_t>>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <template <class> class Y>
+template <template <class> class _t>
 struct derive
 {
 	template <class S>
-	class subtype : public bond::compose_s<S, Y<subtype<S>>>
+	class subtype : public bond::compose_s<S, _t<subtype<S>>>
 	{
-		using S_ = bond::compose_s<S, Y<subtype<S>>>;
+		using S_ = bond::compose_s<S, _t<subtype<S>>>;
 		
 	public:
 		using S_::S_;
 
 	};
-	class type : public Y<type>
+	class type : public _t<type>
 	{
-		using S_ = Y<type>;
+		using S_ = _t<type>;
 		
 	public:
 		using S_::S_;
