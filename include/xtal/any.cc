@@ -273,7 +273,7 @@ TAG_("any")
 		TRUE_(first ==  first);
 		TRUE_(first == _first);
 		TRUE_(first != second);
-		
+
 	};
 	TRY_("destruct")
 	{
@@ -288,7 +288,7 @@ TAG_("any")
 		TRUE_(first ==  first);
 		TRUE_(first == _first);
 		TRUE_(first != second);
-		
+
 	};
 	TRY_("ordering")
 	{
@@ -298,7 +298,7 @@ TAG_("any")
 		TRUE_(1 == disordering_f(is::greater));
 		TRUE_(2 == disordering_f(is::less));
 		TRUE_(3 == disordering_f(is::unordered));
-		
+
 		TRUE_(0 == disordering_f( 0.0));
 		TRUE_(1 == disordering_f( 1.0));
 		TRUE_(2 == disordering_f(-1.0));
@@ -306,7 +306,7 @@ TAG_("any")
 		TRUE_(0 == disordering_f( 0x0000));
 		TRUE_(1 == disordering_f( 0x1000));
 		TRUE_(2 == disordering_f(-0x1000));
-		
+
 	};
 }
 
@@ -322,7 +322,7 @@ using Ox_level = occur::reinferred_t<class A_level, typename bond::fit<>::alpha_
 using Ox_onset = occur::reinferred_t<class onset_a, typename bond::fit<>::alpha_type>;
 /*/
 struct onset
-:	occur::infers<typename bond::fit<>::sigma_type
+:	occur::reinfers<typename bond::fit<>::sigma_type
 	,	occur::any<class onset_a>
 	,	bond::word<(1 << 7)>
 	>
@@ -423,7 +423,7 @@ struct dynamic_count
 	struct type : public homotype<type>
 	{
 		using T_ = homotype<type>;
-	
+
 	public:
 		using T_::T_;
 

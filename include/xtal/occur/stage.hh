@@ -19,9 +19,9 @@ analagous to `flux|fuse`'s `{changed,unchanged,unrecognized}`.
 \details
 Responds to `fuse<+1>` by interrogating the internal state without modification.
 */
-template <class ..._s> struct   stage;
-template <class ..._s> using    stage_t =        confined_t<stage< _s...>>;
-template <class ..._s> concept  stage_q = bond::tag_outer_p<stage, _s...> ;
+template <class ..._s> XTAL_TYP_(new) stage;
+template <class ..._s> XTAL_TYP_(let) stage_t =        confined_t<stage< _s...>>;
+template <class ..._s> XTAL_TYP_(ask) stage_q = bond::tag_outer_p<stage, _s...> ;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -33,8 +33,9 @@ struct stage
 	using superkind = bond::compose<bond::tag<stage>
 	,	trace<1>
 	,	As...
-	,	_detail::refer_qualities     <innertype>
-	,	_detail::refer_digital_group <innertype>
+	,	_detail::refer_qualities           <innertype>
+	,	_detail::refer_digital_group       <innertype>
+	,	_detail::refer_implicit_conversion <innertype>
 	,	defer<innertype>
 	>;
 	template <class S>
@@ -43,7 +44,7 @@ struct stage
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
 		using T_ = typename S_::self_type;
-	
+
 	public:// CONSTRUCT
 		using S_::S_;
 
@@ -61,7 +62,7 @@ struct stage
 			{
 				static_assert(cell::any_q<R>);
 				using R_ = bond::compose_s<R>;
-				
+
 				XTAL_VAL_(set) K_size = 4;
 				XTAL_VAL_(set) K_mask = K_size  - 1;
 				XTAL_VAL_(set) K_fill = K_size >> 1;
@@ -69,7 +70,7 @@ struct stage
 				using U_value =  U;
 				using U_table = std::array<U, K_size>;
 				U_table u_table{};
-				
+
 			public:// CONSTRUCT
 				using R_::R_;
 

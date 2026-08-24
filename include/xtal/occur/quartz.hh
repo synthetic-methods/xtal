@@ -34,13 +34,13 @@ struct quartz
 
 	public:// CONSTRUCT
 	//	using S_::S_;
-		
+
 		XTAL_VAL_(delete) (subtype, noexcept=default)
 //		XTAL_VAL_(create) (subtype, noexcept=default)
 		XTAL_VAL_(move)   (subtype, noexcept=default)
 		XTAL_VAL_(copy)   (subtype, noexcept=default)
-		XTAL_VAL_(induce) (subtype, noexcept:subtype)
-		XTAL_VAL_(reduce) (subtype, noexcept:S_)
+		XTAL_VAL_(induce) (subtype, noexcept,subtype)
+		XTAL_VAL_(reduce) (subtype, noexcept,S_)
 
 		XTAL_VAL_(new,explicit)
 		subtype(number_q auto v, auto &&...oo)

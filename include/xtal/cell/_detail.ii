@@ -26,19 +26,12 @@ struct define_super
 	class subtype : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-	
+
 	public:// CONSTRUCT
 		using S_::S_;
 
-		XTAL_VAL_(induce) (subtype, noexcept:subtype)
-	//	XTAL_VAL_(reduce) (subtype, noexcept:S_)
-
-		XTAL_VAL_(new,explicit)
-		subtype(auto &&...oo)
-		noexcept
-		requires requires {S_(XTAL_REF_(oo)...);}
-		:	S_(XTAL_REF_(oo)...)
-		{}
+		XTAL_VAL_(induce) (subtype, noexcept,subtype)
+		XTAL_VAL_(reduce) (subtype, noexcept,S_)
 
 	public:// ACCESS
 	//	using S_::self;
@@ -78,34 +71,6 @@ struct define_super
 
 ///////////////////////////////////////////////////////////////////////////////
 
-template <class T>
-struct refine_head
-{
-	template <class S>
-	class subtype : public S
-	{
-		using S_ = S;
-
-	public:
-		using S_::S_; static_assert(any_q<S_>);
-
-	};
-	template <class S> requires (1 == typename S::pack_size{}())
-	class subtype<S> : public S
-	{
-		using S_ = S;
-		using U_ = typename S_::head_type;
-
-	public:
-		using S_::S_; static_assert(any_q<S_>);
-		/*!
-		\brief  	Implicit conversion to the singleton kernel-type.
-		*/
-		XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U_,
-			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
-
-	};
-};
 template <class T>
 struct refine_tuple
 {
@@ -156,7 +121,7 @@ struct refine_tuple
 		{
 			return apply<[] XTAL_1FN_(call) (bond::forward_seek_in_f)>();
 		}
-		
+
 		/*!
 		\brief  	Tuple conversion.
 		*/
@@ -168,7 +133,7 @@ struct refine_tuple
 		{
 			return apply<[] XTAL_1FN_(call) (bond::pack_f)>();
 		}
-		
+
 		XTAL_VAL_(return,inline,set)
 		unpack_f(bond::pack_q auto const &tuple)
 		noexcept -> T
@@ -196,6 +161,7 @@ struct defer_field
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S>;
+		using T_ = typename S_::self_type;
 
 	public:
 		using head_type =  based_t<U>;
@@ -209,13 +175,13 @@ struct defer_field
 
 	public:
 	//	using S_::S_;
-		
+
 		XTAL_VAL_(delete) (subtype, noexcept=default)
 		XTAL_VAL_(create) (subtype, noexcept=default)
 		XTAL_VAL_(move)   (subtype, noexcept=default)
 		XTAL_VAL_(copy)   (subtype, noexcept=default)
-		XTAL_VAL_(induce) (subtype, noexcept:subtype)
-	//	XTAL_VAL_(reduce) (subtype, noexcept:S_)
+		XTAL_VAL_(induce) (subtype, noexcept,subtype)
+	//	XTAL_VAL_(reduce) (subtype, noexcept,S_)
 
 		/*!
 		\brief  	Constructs `this` using the default value.
@@ -249,11 +215,11 @@ struct defer_field
 		/*!
 		\returns	The kernel-body (prior to reconstruction using the given arguments, if provided).
 		*/
-		XTAL_VAL_(return,inline,let) head() const  & noexcept -> decltype(auto) {return remember_f(body_part);}
-		XTAL_VAL_(return,inline,let) head()        & noexcept -> decltype(auto) {return remember_f(body_part);}
-		XTAL_VAL_(return,inline,let) head() const && noexcept -> decltype(auto) {return remember_f(XTAL_MOV_(body_part));}
-		XTAL_VAL_(return,inline,let) head()       && noexcept -> decltype(auto) {return remember_f(XTAL_MOV_(body_part));}
-		
+		XTAL_VAL_(return,inline,get) head() const  & noexcept {return remember_f(          body_part );}
+		XTAL_VAL_(return,inline,get) head()        & noexcept {return remember_f(          body_part );}
+		XTAL_VAL_(return,inline,get) head() const && noexcept {return remember_f(XTAL_MOV_(body_part));}
+		XTAL_VAL_(return,inline,get) head()       && noexcept {return remember_f(XTAL_MOV_(body_part));}
+
 		XTAL_VAL_(inline,let)
 		head(auto &&...oo)
 		noexcept -> decltype(auto)
@@ -267,7 +233,8 @@ struct defer_field
 		*/
 		XTAL_VAL_(return,inline,explicit)
 		operator size_type() const
-		noexcept requires cardinal_q<body_type> and different_q<size_type, head_type>
+		noexcept requires (cardinal_q<body_type> and not cardinal_q<head_type>)
+		and      requires {requires (1 == typename T_::pack_size{}());}
 		{
 			return body_part;
 		}
@@ -277,7 +244,7 @@ struct defer_field
 		noexcept -> size_type
 		{
 			XTAL_IF0
-			XTAL_0IF (in_v<typename S_::pack_size{}(), 0> and same_q<bool, U>) {
+			XTAL_0IF (0 == typename S_::pack_size{}() and same_q<bool, U>) {
 				return 2;
 			}
 			XTAL_0IF (requires {S_::cardinality();}) {
@@ -353,6 +320,7 @@ struct defer_field<std::integer_sequence<I, Ns...>>
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S>;
+		using T_ = typename S_::self_type;
 
 	public:
 		using head_type = std::make_signed_t<I>;
@@ -367,9 +335,9 @@ struct defer_field<std::integer_sequence<I, Ns...>>
 		XTAL_VAL_(create) (subtype, noexcept=default)
 		XTAL_VAL_(move)   (subtype, noexcept=default)
 		XTAL_VAL_(copy)   (subtype, noexcept=default)
-		XTAL_VAL_(induce) (subtype, noexcept:subtype)
-	//	XTAL_VAL_(reduce) (subtype, noexcept:S_)
-		
+		XTAL_VAL_(induce) (subtype, noexcept,subtype)
+	//	XTAL_VAL_(reduce) (subtype, noexcept,S_)
+
 		XTAL_VAL_(new,explicit)
 		subtype( ordinal_q auto &&o, auto &&...oo)
 		noexcept
@@ -397,16 +365,21 @@ struct defer_field<std::integer_sequence<I, Ns...>>
 			head_type const up = *up_, up_sgn = (up > 0) - (up < 0), up_abs = up*up_sgn;
 			return bond::fit<>::maximum_f(dn_abs, up_abs) + 1;
 		}
-		
+
 		XTAL_VAL_(return,inline,let)
 		head() const
 		noexcept -> auto
 		{
 			return N_revalue[body_part];
 		}
-		
+
 		XTAL_VAL_(return,inline,explicit)
-		operator size_type() const noexcept {return body_part;}
+		operator size_type() const
+		noexcept
+		requires requires {requires (1 == typename T_::pack_size{}());}
+		{
+			return body_part;
+		}
 
 	};
 };
@@ -426,6 +399,7 @@ struct defer_field<unit_type[N_width]>
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
+		using T_ = typename S_::self_type;
 
 	public:
 		using head_type = unsigned;
@@ -442,9 +416,9 @@ struct defer_field<unit_type[N_width]>
 		XTAL_VAL_(create) (subtype, noexcept=default)
 		XTAL_VAL_(move)   (subtype, noexcept=default)
 		XTAL_VAL_(copy)   (subtype, noexcept=default)
-		XTAL_VAL_(induce) (subtype, noexcept:subtype)
-	//	XTAL_VAL_(reduce) (subtype, noexcept:S_)
-		
+		XTAL_VAL_(induce) (subtype, noexcept,subtype)
+	//	XTAL_VAL_(reduce) (subtype, noexcept,S_)
+
 		/*!
 		\brief  	Constructs `this` using the first argument, forwarding the rest to the parent.
 		*/
@@ -472,7 +446,12 @@ struct defer_field<unit_type[N_width]>
 		\returns	The underlying index.
 		*/
 		XTAL_VAL_(return,inline,explicit)
-		operator size_type() const noexcept {return body_part;}
+		operator size_type() const
+		noexcept
+		requires requires {requires (1 == typename T_::pack_size{}());}
+		{
+			return body_part;
+		}
 
 	};
 };
@@ -480,6 +459,76 @@ template <size_type N_depth>
 struct defer_field<null_type[N_depth]>
 :	defer_field<unit_type[(one << N_depth)]>
 {
+};
+
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+
+template <class U>
+struct refer_explicit_conversion
+{
+	template <class S>
+	class subtype : public S
+	{
+		using S_ = S;
+
+	public:
+		using S_::S_; static_assert(any_q<S_>);
+		/*!
+		\brief  	Implicit conversion to the singleton kernel-type.
+		*/
+		XTAL_FN0_(go) (XTAL_VAL_(return,inline,explicit) operator U,
+			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
+
+	};
+};
+template <class U>
+struct refer_implicit_conversion
+{
+	template <class S>
+	class subtype : public S
+	{
+		using S_ = S;
+
+	public:
+		using S_::S_; static_assert(any_q<S_>);
+		/*!
+		\brief  	Implicit conversion to the singleton kernel-type.
+		*/
+		XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U,
+			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
+
+	};
+};
+template <class U>
+struct refer_implicit_conversion_when_singleton
+{
+	using superkind = refer_implicit_conversion<U>;
+
+	template <class S>
+	class subtype : public S
+	{
+		using S_ = S;
+
+	public:
+		using S_::S_; static_assert(any_q<S_>);
+
+	};
+	template <class S> requires (1 == typename S::pack_size{}())
+	class subtype<S> : public bond::compose_s<S, superkind>
+	{
+		using S_ = bond::compose_s<S, superkind>;
+
+	public:
+		using S_::S_; static_assert(any_q<S_>);
+		/*!
+		\brief  	Implicit conversion to the singleton kernel-type.
+		*/
+		XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U,
+			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
+
+	};
 };
 
 
@@ -552,7 +601,7 @@ struct refer_equality
 		static_assert(any_q<S>);
 	public:
 		using S::S;
-		
+
 		XTAL_VAL_(return,inline,let)
 		operator == (subtype const &t) const
 		noexcept -> bool
@@ -570,7 +619,7 @@ struct refer_inequality
 	{
 	public:
 		using S::S; static_assert(any_q<S>);
-		
+
 		XTAL_VAL_(return,inline,get)
 		operator !  () const
 		noexcept requires requires (U const &u) {!u;}

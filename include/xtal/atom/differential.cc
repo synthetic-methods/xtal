@@ -1,11 +1,11 @@
 #pragma once
 #include "./any.cc"
-#include "./differential.hh"// testing...
+
+#include "./couple.hh"
 
 
 
-
-
+#include "./differential.hh"
 XTAL_ENV_(push)
 namespace xtal::atom::_test
 {/////////////////////////////////////////////////////////////////////////////////
@@ -18,22 +18,47 @@ namespace xtal::atom::_test
 
 TAG_("atom", "differential")
 {
-	using _fit = bond::fit<>;
-	using T_delta = typename _fit::delta_type;
-	using T_sigma = typename _fit::sigma_type;
-	using T_alpha = typename _fit::alpha_type;
-	using T_aphex = typename _fit::aphex_type;
+	using U_fit = bond::fit<>;
+	using U_delta = typename U_fit::delta_type;
+	using U_sigma = typename U_fit::sigma_type;
+	using U_alpha = typename U_fit::alpha_type;
+	using U_aphex = typename U_fit::aphex_type;
+	using Z_alpha = couple_t<U_alpha, U_alpha>;
+	using Z_aphex = couple_t<U_aphex, Z_alpha>;
 
 	using D1 = differential_t<int[1]>;
 	using D2 = differential_t<int[2]>;
 	using D3 = differential_t<int[3]>;
 	using D4 = differential_t<int[4]>;
-	
-	TRY_("differential construction")
+
+	TRY_("differential initialization")
 	{
 		D4 d4{1000};
-
 		TRUE_(d4 == D4{1000, 0, 0, 0});
+
+	}
+	TRY_("differential construction   (homogeneous)")
+	{
+		auto  const bar = U_aphex{1, 1};
+		auto  const baz = U_aphex{2, 1};
+		using       Foo = differential_multiplies_t<U_aphex[2]>;
+		//\
+		auto        foo =                       Foo(bar, baz);
+		auto        foo = differential_multiplies_f(bar, baz);
+		++foo;
+		TRUE_(bond::pack_item_f<0   >(foo) == U_aphex{1, 3});
+
+	}
+	TRY_("differential construction (heterogeneous)")
+	{
+		auto  const bar = Z_aphex{U_aphex{1, 1}, Z_alpha{1, 1}};
+		auto  const baz = Z_aphex{U_aphex{2, 1}, Z_alpha{2, 1}};
+		using       Foo = differential_multiplies_t<Z_aphex[2]>;
+		//\
+		auto        foo =                       Foo(bar, baz);
+		auto        foo = differential_multiplies_f(bar, baz);
+		++foo;
+		TRUE_(bond::pack_item_f<0, 0>(foo) == U_aphex{1, 3});
 
 	}
 	TRY_("differential integration")
@@ -52,9 +77,9 @@ TAG_("atom", "differential")
 		D2 d2_0{2, 2};
 		D2 d2_1{5, 7};
 
-		TRUE_(d2_0+d2_1 == D2{ 7,  9});
+		TRUE_(d2_0 + d2_1 == D2{ 7,  9});
 		d2_0 += d2_1;
-		TRUE_(d2_0      == D2{ 7,  9});
+		TRUE_(d2_0        == D2{ 7,  9});
 
 	}
 }

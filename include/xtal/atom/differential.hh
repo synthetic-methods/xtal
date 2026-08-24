@@ -76,12 +76,12 @@ struct differential_plus
 		using S_::size;
 		using S_::self;
 		using S_::twin;
-	
+
 	public:// OPERATE
-		
+
 		XTAL_VAL_(inline,let) operator++(int)
 		noexcept -> auto {auto t = twin(); operator++(); return t;}
-		
+
 		XTAL_VAL_(inline,let) operator--(int)
 		noexcept -> auto {auto t = twin(); operator--(); return t;}
 
@@ -152,12 +152,12 @@ struct differential_multiplies
 		using S_::size;
 		using S_::self;
 		using S_::twin;
-	
+
 	public:// OPERATE
-		
+
 		XTAL_VAL_(inline,let) operator++(int)
 		noexcept -> auto {auto t = twin(); operator++(); return t;}
-		
+
 		XTAL_VAL_(inline,let) operator--(int)
 		noexcept -> auto {auto t = twin(); operator--(); return t;}
 
@@ -202,16 +202,16 @@ struct differential_multiplies<Us ...> : bond::devise_condensed_s<differential_m
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
-XTAL_VAL_(let) differential_f                 = [] XTAL_1FN_(call) (_detail::factory<differential_t >::make);
-XTAL_VAL_(let) differential_plus_f            = [] XTAL_1FN_(call) (_detail::factory<differential_plus_t            >::make);
-XTAL_VAL_(let) differential_multiplies_f      = [] XTAL_1FN_(call) (_detail::factory<differential_multiplies_t      >::make);
+XTAL_VAL_(let) differential_f                 = [] XTAL_1FN_(call) (_detail::factory<differential_t            >::make);
+XTAL_VAL_(let) differential_plus_f            = [] XTAL_1FN_(call) (_detail::factory<differential_plus_t       >::make);
+XTAL_VAL_(let) differential_multiplies_f      = [] XTAL_1FN_(call) (_detail::factory<differential_multiplies_t >::make);
 
-template <extra_scalar_q  ...Us> requires     integral_variable_q   <               Us...          > struct differential<Us...> : differential_plus      <Us...> {};
-template <extra_vector_q     Us> requires     integral_variable_q   <typename fixed<Us>::value_type> struct differential<Us   > : differential_plus      <Us   > {};
-template <extra_scalar_q  ...Us> requires differential_plus_q       <               Us...          > struct differential<Us...> : differential_plus      <Us...> {};
-template <extra_vector_q     Us> requires differential_plus_q       <typename fixed<Us>::value_type> struct differential<Us   > : differential_plus      <Us   > {};
-template <extra_scalar_q  ...Us> requires differential_multiplies_q <               Us...          > struct differential<Us...> : differential_multiplies<Us...> {};
-template <extra_vector_q     Us> requires differential_multiplies_q <typename fixed<Us>::value_type> struct differential<Us   > : differential_multiplies<Us   > {};
+template <extra_scalar_q  ...Us> requires     integral_variable_q   <               Us...          > struct differential<Us...> : differential_plus       <Us...> {};
+template <extra_vector_q     Us> requires     integral_variable_q   <typename fixed<Us>::value_type> struct differential<Us   > : differential_plus       <Us   > {};
+template <extra_scalar_q  ...Us> requires differential_plus_q       <               Us...          > struct differential<Us...> : differential_plus       <Us...> {};
+template <extra_vector_q     Us> requires differential_plus_q       <typename fixed<Us>::value_type> struct differential<Us   > : differential_plus       <Us   > {};
+template <extra_scalar_q  ...Us> requires differential_multiplies_q <               Us...          > struct differential<Us...> : differential_multiplies <Us...> {};
+template <extra_vector_q     Us> requires differential_multiplies_q <typename fixed<Us>::value_type> struct differential<Us   > : differential_multiplies <Us   > {};
 
 template <class     ...Us> struct differential<xtd::plus_multiplies <Us>   ...> : differential            <Us...  > {};///<\brief Resolves as `differential`.;
 template <class U, auto N> struct differential<xtd::plus_multiplies <U >   [N]> : differential            <U   [N]> {};///<\brief Resolves as `differential`.

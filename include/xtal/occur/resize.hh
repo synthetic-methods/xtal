@@ -21,15 +21,19 @@ template <class ..._s> concept  resize_q = bond::tag_inner_p<resize, _s...> ;
 template <class U>
 struct resize<U>
 {
-	using superkind = bond::compose<flow::tag<resize>, defer<U>>;
-
+	using superkind = bond::compose<flow::tag<resize>
+	//\
+	,	_detail::refer_implicit_conversion<U>
+	,	_detail::refer_implicit_conversion_when_singleton<U>
+	,	 defer<U>
+	>;
 	template <class S>
 	class subtype : public bond::compose_s<S, superkind>
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
 		using T_ = typename S_::self_type;
-	
+
 	public:// CONSTRUCT
 		using S_::S_;
 

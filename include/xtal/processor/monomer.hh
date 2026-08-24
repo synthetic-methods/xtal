@@ -61,7 +61,7 @@ struct monomer<U, As...>
 		using F_ = bond::compose<bond::tag<monomer>, As...
 		,	typename S_::template binding<Xs...>
 		>;
-	
+
 	public:
 		using S_::S_;
 		using S_::self;
@@ -91,8 +91,8 @@ struct monomer<U, As...>
 				XTAL_VAL_(create) (subtype, noexcept=default)
 				XTAL_VAL_(move)   (subtype, noexcept=default)
 				XTAL_VAL_(copy)   (subtype, noexcept=default)
-				XTAL_VAL_(induce) (subtype, noexcept:subtype)
-			//	XTAL_VAL_(reduce) (subtype, noexcept:S_)
+				XTAL_VAL_(induce) (subtype, noexcept,subtype)
+			//	XTAL_VAL_(reduce) (subtype, noexcept,S_)
 
 				/*!
 				\brief  	Binds `Xs...` to a new `processor` instance.
@@ -171,9 +171,9 @@ struct monomer<U, As...>
 
 			using U_store  = typename S_::template store_t<Y_return>;
 			using U_state  = typename S_::template state_t<U_store >;
-		
+
 			static constexpr int N_share = bond::seek_truth_v<_detail::recollection_p<Xs, U_state>...>;
-			
+
 			using superkind = bond::compose<scheme::stowed<U_state, U_store>, F_<Xs...>>;
 
 		public:
@@ -193,14 +193,14 @@ struct monomer<U, As...>
 
 			public:// OPERATE
 			//	using R_::method;
-				
+
 				/*!
 				\brief  	Returns the current `state()`.
 				*/
 				XTAL_FN2_(to) (template <auto ...>
 				XTAL_VAL_(return,inline,let)
 				method(), state())
-				
+
 			public:// FLOW
 				/*!
 				\brief  	Forwards the message upstream.
@@ -261,7 +261,7 @@ struct monomer<U, As...>
 				}
 				/*!
 				\brief  	Renders the accompanying `occur::review`.
-				
+
 				All `arguments` are rendered internally unless a compatible `rvalue` is found,
 				in which case the `review` will be passed upstream.
 				*/

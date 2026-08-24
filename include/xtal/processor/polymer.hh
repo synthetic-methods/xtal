@@ -75,7 +75,7 @@ public:
 		private:
 			using V_voice = typename V_::template bind_t<Xs...>;
 			using U_stage = occur::stage_t<>;
-			
+
 			using U_voice = flow::key_s<V_voice>;
 			using U_event = flow::key_s<U_stage>;
 			using U_key   = flow::key_s<>;
@@ -100,7 +100,7 @@ public:
 			{
 				static_assert(any_q<R>);
 				using R_ = bond::compose_s<R, superkind>;
-				
+
 				U_ensemble u_ensemble{std::numeric_limits<V_key>::min(), bond::seek_in_t<>{}};
 
 			public:// CONSTRUCT
@@ -109,8 +109,8 @@ public:
 				XTAL_VAL_(create) (subtype, noexcept=default)
 				XTAL_VAL_(move)   (subtype, noexcept=default)
 				XTAL_VAL_(copy)   (subtype, noexcept=default)
-				XTAL_VAL_(induce) (subtype, noexcept:subtype)
-			//	XTAL_VAL_(reduce) (subtype, noexcept:S_)
+				XTAL_VAL_(induce) (subtype, noexcept,subtype)
+			//	XTAL_VAL_(reduce) (subtype, noexcept,S_)
 
 				XTAL_VAL_(new,explicit)
 				subtype(same_q<Xs> auto &&...xs)

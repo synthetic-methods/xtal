@@ -39,7 +39,7 @@ struct define
 
 	public:// CONSTRUCT
 		using S_::S_;
-	
+
 	public:// OPERATE
 		using S_::self;
 
@@ -82,7 +82,6 @@ template <class T>
 struct refine
 {
 	using superkind = bond::compose<void
-	,	_detail::refine_head<T>
 	,	_detail::refine_tuple<T>
 	>;
 
@@ -91,7 +90,7 @@ struct refine
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
-	
+
 	public:
 		using S_::S_;
 
@@ -193,7 +192,7 @@ struct defer
 		{
 			return equivalent_f(head(), XTAL_REF_(o));
 		}
-		
+
 		/*!
 		\returns	`true` if the supplied body matches `this`, `false` otherwise.
 		*/
@@ -217,6 +216,7 @@ struct defer
 */
 template <class U>
 struct refer : bond::compose<void
+,	_detail::refer_implicit_conversion_when_singleton<U>
 ,	_detail::refer_groups<U>
 ,	_detail::refer_qualities<U>
 ,	_detail::refer_iterators<U>

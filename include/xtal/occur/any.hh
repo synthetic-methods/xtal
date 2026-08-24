@@ -32,7 +32,7 @@ struct define
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
-	
+
 	public:
 		using S_::S_;//NOTE: Inherited and respecialized!
 
@@ -62,8 +62,8 @@ struct define
 				XTAL_VAL_(create) (subtype, noexcept=default)
 				XTAL_VAL_(move)   (subtype, noexcept=default)
 				XTAL_VAL_(copy)   (subtype, noexcept=default)
-				XTAL_VAL_(induce) (subtype, noexcept:subtype)
-			//	XTAL_VAL_(reduce) (subtype, noexcept:S_)
+				XTAL_VAL_(induce) (subtype, noexcept,subtype)
+			//	XTAL_VAL_(reduce) (subtype, noexcept,S_)
 
 				/*!
 				\brief  	Constructs the `attach`ed message using its default,
@@ -112,7 +112,7 @@ struct define
 
 			public:// CONSTRUCT
 				using R_::R_;
-			
+
 			public:// FLOW
 				template <signed N_ion>
 				XTAL_VAL_(return,inline,let)
@@ -129,7 +129,7 @@ struct define
 					(void) R_::template flux<N_ion>(U_choke(0 != t.head()));
 					return R_::template flux<N_ion>(XTAL_REF_(t), XTAL_REF_(oo)...);
 				}
-			
+
 			};
 		};
 		/*!
@@ -141,7 +141,7 @@ struct define
 			static_assert(integral_q<typename T::head_type>);
 
 			using superkind = typename T::template attach<N_mask>;
-			
+
 			template <flow::any_q R>
 			class subtype : public bond::compose_s<R, superkind>
 			{
@@ -152,7 +152,7 @@ struct define
 
 			public:// CONSTRUCT
 				using R_::R_;
-			
+
 			public:// OPERATE
 				using R_::self;
 				using R_::head;
@@ -187,7 +187,7 @@ struct define
 					XTAL_IF1_(assume) (0 <= i and i < A_size);
 					return R_::deify(point[i]);
 				}
-				
+
 				template <class ...Xs>
 				struct digest
 				{
@@ -196,24 +196,17 @@ struct define
 					template <auto ...Ns>
 					class index
 					{
-						template <auto J>
-						static auto constexpr intend_v = same_q<typename T::body_type, size_type>?
-							(XTAL_ALL_(J)) T{static_cast<size_type>(J)}: J;
-						
-						template <auto J>
-						static auto constexpr extend_v = digested::template index<Ns..., intend_v<J>>::point;
-						
-						template <auto ...Js>
-						static auto constexpr expand_f(bond::seek_in_t<Js...>)
-						noexcept -> auto
-						{
-							return std::array{extend_v<Js>...};
-						}
-					
+						template <auto    K > XTAL_VAL_(set) insize_v = static_cast<size_type>(K);
+						template <auto    K > XTAL_VAL_(set) intent_v = static_cast<XTAL_ALL_(K)>(T{insize_v<K>});
+						template <auto    K > XTAL_VAL_(set) intend_v = same_q<typename T::body_type, size_type>? intent_v<K>: K;
+						template <auto    K > XTAL_VAL_(set) extend_v = digested::template index<Ns..., intend_v<K>>::point;
+						template <auto ...Ks> XTAL_VAL_(set) expand_f(bond::seek_in_t<Ks...>)
+						noexcept {return std::array{extend_v<Ks>...};}
+
 					public:
-						static auto constexpr point = expand_f(bond::seek_to_t<A_size> {});
+						XTAL_VAL_(set) point = expand_f(bond::seek_to_t<A_size> {});
 						using point_type = decltype(point);
-					
+
 					};
 				};
 
@@ -227,12 +220,12 @@ struct define
 		struct poll
 		{
 			using superkind = typename T::template attach<N_mask>;
-			
+
 			template <flow::any_q R>
 			class subtype : public bond::compose_s<R, superkind>
 			{
 				using R_ = bond::compose_s<R, superkind>;
-			
+
 			public:
 				using R_::R_;
 				using R_::head;

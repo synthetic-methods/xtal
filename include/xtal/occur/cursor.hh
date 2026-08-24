@@ -58,12 +58,12 @@ struct cursor<T>
 		using V_ = counter_t<U_>;
 		using V_step = V_;
 		using V_size = V_;
-	
+
 	public:
 		using S_::S_;
 		using S_::self;
 		using S_::twin;
-		
+
 		using value_type = V_;
 
 	public:// OPERATE
@@ -82,7 +82,7 @@ struct cursor<T>
 
 		XTAL_VAL_(mutate,inline,let) operator ++(   )        noexcept -> auto & {return self().operator+=(count_f(self()));}      ///<\returns `self()` after   advancing one step while retaining `size`.
 		XTAL_VAL_(mutate,inline,let) operator --(   )        noexcept -> auto & {return self().operator-=(count_f(self()));}      ///<\returns `self()` after  retreating one step while retaining `size`.
-		
+
 		XTAL_VAL_(mutate,inline,let) operator ++(int)        noexcept -> auto   {return _detail::thunk_f(twin()) (operator++());} ///<\returns `twin()` before  advancing one step while retaining `size`.
 		XTAL_VAL_(mutate,inline,let) operator --(int)        noexcept -> auto   {return _detail::thunk_f(twin()) (operator--());} ///<\returns `twin()` before retreating one step while retaining `size`.
 
@@ -164,8 +164,8 @@ struct cursor<V>
 	//	XTAL_VAL_(create) (subtype, noexcept=default)
 		XTAL_VAL_(move)   (subtype, noexcept=default)
 		XTAL_VAL_(copy)   (subtype, noexcept=default)
-		XTAL_VAL_(induce) (subtype, noexcept:subtype)
-		XTAL_VAL_(reduce) (subtype, noexcept:S_)
+		XTAL_VAL_(induce) (subtype, noexcept,subtype)
+		XTAL_VAL_(reduce) (subtype, noexcept,S_)
 
 		XTAL_VAL_(new,implicit) subtype()
 		noexcept
@@ -222,7 +222,7 @@ public:
 
 	public:// CONSTRUCT
 		using S_::S_;
-		
+
 		XTAL_VAL_(new,implicit) subtype(U u, V v)
 		noexcept
 		:	S_(u, v)

@@ -309,13 +309,14 @@ template <class X         > concept XTAL_NYM_(synthesized) = not ::std::same_as<
 #define XTAL_VAL_set      static constexpr          auto                                 ///< Start `auto` function (static).
 #define XTAL_VAL_new             XTAL_VAL_inline                                     ///< Start constructor.
 
-#define XTAL_VAL_reduce(TYP,...) template     <class ...XTAL_NYM_(As)>                          \
-                                 constexpr explicit TYP(XTAL_NYM_(As) &&...XTAL_NYM_(as))       \
-                               __VA_ARGS__ {static_cast<XTAL_NYM_(As) &&> (XTAL_NYM_(as))...} {};
+#define XTAL_VAL_reduce(TYP,ETC,...)   template              <class  ...XTAL_NYM_(As)>                          \
+                                       constexpr           explicit TYP(XTAL_NYM_(As) &&...XTAL_NYM_(as))    ETC\
+                              requires requires{__VA_ARGS__{static_cast<XTAL_NYM_(As) &&> (XTAL_NYM_(as))...} ;}\
+                                               :__VA_ARGS__{static_cast<XTAL_NYM_(As) &&> (XTAL_NYM_(as))...} {};
 
-#define XTAL_VAL_induce(TYP,...) template <XTAL_NYM_(relativized)  <TYP>    XTAL_NYM_(That)>    \
-                                 constexpr     TYP(XTAL_NYM_(That)      &&  XTAL_NYM_(this))    \
-                               __VA_ARGS__        (static_cast     <TYP &&>(XTAL_NYM_(this))) {};
+#define XTAL_VAL_induce(TYP,ETC,...)   template     <XTAL_NYM_(relativized)      <TYP   >  XTAL_NYM_(That)>     \
+                                       constexpr TYP(XTAL_NYM_(That)                  &&   XTAL_NYM_(this))  ETC\
+                                               :__VA_ARGS__(static_cast          <TYP &&> (XTAL_NYM_(this)))  {};
 
 #define XTAL_VAL_copy(TYP,...)   constexpr     TYP             (TYP const &) __VA_ARGS__;\
                                  constexpr     TYP & operator= (TYP const &) __VA_ARGS__;;///< Declare copy constructor/assignment for `TYP`, with suffix `...`.
@@ -341,17 +342,24 @@ template <class X         > concept XTAL_NYM_(synthesized) = not ::std::same_as<
 #define XTAL_FN2_(ARG,...)    XTAL_FN2_##ARG __VA_OPT__((__VA_ARGS__))
 
 #define XTAL_FN0_go(SIG,...)\
-   SIG()             const  & noexcept {return __VA_ARGS__(           (*this)                  );}\
-   SIG()                    & noexcept {return __VA_ARGS__(           (*this)                  );}\
-   SIG()             const && noexcept {return __VA_ARGS__(::std::move(*this)                  );}\
-   SIG()                   && noexcept {return __VA_ARGS__(::std::move(*this)                  );}\
+   SIG()             const  & noexcept                 {return __VA_ARGS__(           (*this)                  );}\
+   SIG()                    & noexcept                 {return __VA_ARGS__(           (*this)                  );}\
+   SIG()             const && noexcept                 {return __VA_ARGS__(::std::move(*this)                  );}\
+   SIG()                   && noexcept                 {return __VA_ARGS__(::std::move(*this)                  );}\
 ///< Define `(const)? &&?` member accessor aliases.
 
 #define XTAL_FN1_go(SIG,...)\
-   SIG(auto &&...oo) const  & noexcept {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
-   SIG(auto &&...oo)        & noexcept {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
-   SIG(auto &&...oo) const && noexcept {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\
-   SIG(auto &&...oo)       && noexcept {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\
+   SIG(auto &&...oo) const  & noexcept                 {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
+   SIG(auto &&...oo)        & noexcept                 {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
+   SIG(auto &&...oo) const && noexcept                 {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\
+   SIG(auto &&...oo)       && noexcept                 {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\
+///< Define `(const)? &&?` member function aliases.
+
+#define XTAL_FN1_this(SIG,TYP,...)\
+   SIG(auto &&...oo) const  & noexcept requires requires {__VA_ARGS__(XTAL_ANY_(TYP const  &), XTAL_REF_(oo)...);} {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
+   SIG(auto &&...oo)        & noexcept requires requires {__VA_ARGS__(XTAL_ANY_(TYP        &), XTAL_REF_(oo)...);} {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
+   SIG(auto &&...oo) const && noexcept requires requires {__VA_ARGS__(XTAL_ANY_(TYP const &&), XTAL_REF_(oo)...);} {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\
+   SIG(auto &&...oo)       && noexcept requires requires {__VA_ARGS__(XTAL_ANY_(TYP       &&), XTAL_REF_(oo)...);} {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\
 ///< Define `(const)? &&?` member function aliases.
 
 #define XTAL_FN2_do(SIG,...)  SIG const                   __VA_ARGS__   \
@@ -532,4 +540,3 @@ XTAL_ENV_(pop)
 
 ////////////////////////////////////////////////////////////////////////////////
 #endif
-

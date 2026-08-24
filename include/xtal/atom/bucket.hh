@@ -44,7 +44,7 @@ template <extra_scalar_q ...Us>
 struct superbucket<Us...>
 {
 	using endotype = bond::pack_t<xtd::decay_trivial_xvalue_t<Us>...>;
-	
+
 	template <class T>
 	using holotype = bond::compose_s<endotype, bond::define<T>>;
 
@@ -66,8 +66,9 @@ struct superbucket<Us...>
 		using       tuple_size = cardinal_constant_t<sizeof...(Us)>;
 	//	static      bytes_size   constexpr size_bytes{};
 		static      tuple_size   constexpr size      {};
-		template <size_type I>
-		using       tuple_element = std::tuple_element<I, archetype>;
+
+		template <size_type I> XTAL_TYP_(let) tuple_element   = std::tuple_element  <I, archetype>;
+		template <size_type I> XTAL_TYP_(let) tuple_element_t = std::tuple_element_t<I, archetype>;
 
 	public:// OPERATE
 		XTAL_FN0_(go) (XTAL_VAL_(return,inline,let)
@@ -101,7 +102,7 @@ struct superbucket<A>
 	//\
 	using endotype = reiterated_t<std::array<U, N>>;//NOTE: Doesn't truncate properly?
 	using endotype = std::span<U, N>;
-	
+
 	template <class T>
 	using holotype = bond::compose_s<endotype, bond::define<T>>;
 
@@ -118,15 +119,14 @@ struct superbucket<A>
 		using       index_type = std::remove_cvref_t<difference_type>;
 		using       value_type = U;
 		using       scale_type = unstruct_t<value_type>;
-		
+
 	//	using       bytes_size = cardinal_constant_t<sizeof(archetype)>;
 		using       tuple_size = cardinal_constant_t<N>;
 	//	static      bytes_size   constexpr size_bytes{};
 		static      tuple_size   constexpr size      {};
-		template <size_type I>
-		struct      tuple_element {using type = U;};
 
-		static_assert(std::same_as<U, typename S_::value_type>);
+		template <size_type I> XTAL_TYP_(new) tuple_element {using type = U;};
+		template <size_type I> XTAL_TYP_(let) tuple_element_t = typename tuple_element<I>::type;
 
 	public:// OPERATE
 		XTAL_FN0_(go) (XTAL_VAL_(return,inline,let)
@@ -153,7 +153,7 @@ struct superbucket<A>
 	XTAL_TYP_(set) U = xtd::dereference_t<xtd::remove_extent_t<A>>;
 	XTAL_VAL_(set) N = xtd::extent_v<A>;
 	using endotype = std::array<U, N>;
-	
+
 	template <class T>
 	using holotype = bond::compose_s<endotype, bond::define<T>>;
 
@@ -175,14 +175,9 @@ struct superbucket<A>
 		using       tuple_size = cardinal_constant_t<N>;
 		static      bytes_size   constexpr size_bytes{};
 		static      tuple_size   constexpr size      {};
-		template <size_type I>
-		struct      tuple_element {using type = U;};
 
-	protected:
-		template <size_type I>
-		using       tuple_element_t = typename tuple_element<I>::type;
-
-		static_assert(std::same_as<U, typename S_::value_type>);
+		template <size_type I> XTAL_TYP_(new) tuple_element {using type = U;};
+		template <size_type I> XTAL_TYP_(let) tuple_element_t = typename tuple_element<I>::type;
 
 	public:// OPERATE
 		XTAL_FN0_(go) (XTAL_VAL_(return,inline,let)
@@ -194,8 +189,13 @@ struct superbucket<A>
 	//	XTAL_VAL_(create) (homotype, noexcept=default)
 		XTAL_VAL_(move)   (homotype, noexcept=default)
 		XTAL_VAL_(copy)   (homotype, noexcept=default)
-		XTAL_VAL_(induce) (homotype, noexcept:homotype)
-	//	XTAL_VAL_(reduce) (homotype, noexcept:S_)
+		XTAL_VAL_(induce) (homotype, noexcept,homotype)
+	//	XTAL_VAL_(reduce) (homotype, noexcept,S_)
+
+		XTAL_VAL_(new,explicit) homotype(archetype const &&x_) noexcept : S_(static_cast<S_ const &&>(XTAL_MOV_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype const  &x_) noexcept : S_(static_cast<S_ const  &>(XTAL_REF_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype       &&x_) noexcept : S_(static_cast<S_       &&>(XTAL_MOV_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype        &x_) noexcept : S_(static_cast<S_        &>(XTAL_REF_(x_))) {}
 
 		XTAL_VAL_(new,explicit)
 		homotype(std::variant<size_type> const n)
@@ -222,8 +222,8 @@ struct superbucket<A>
 		noexcept
 		:	homotype(std::variant<size_type>{count_f(xs)})
 		{
-			auto const n = bond::fit<size_type>::minimum_f(size(), count_f(xs));
-			_detail::copy_to<T::devalue_f>(S_::begin(), point_f(          xs ), n);
+			_detail::copy_to<T::devalue_f>(S_::begin(), point_f(xs),
+				bond::fit<size_type>::minimum_f(size(), count_f(xs)));
 		}
 		XTAL_VAL_(new,explicit)
 		homotype(iterable_q auto &&xs)
@@ -231,28 +231,8 @@ struct superbucket<A>
 		requires un_v<xtd::fungible_with<homotype, decltype(xs)>> and epimorphic_q<homotype, decltype(xs)>
 		:	homotype(std::variant<size_type>{count_f(xs)})
 		{
-			auto const n = bond::fit<size_type>::minimum_f(size(), count_f(xs));
-			_detail::copy_to<T::devalue_f>(S_::begin(), point_f(XTAL_REF_(xs)), n);
-		}
-
-		XTAL_VAL_(new,explicit)
-		homotype(make_q<typename T::devalue_type> auto &&...xs)
-		noexcept
-		requires in_v<same_q<decltype(T::devalue_f), decltype(T::revalue_f)>>
-		and      requires {archetype{XTAL_REF_(xs)...};}
-		:	S_([&]<auto ...I> (bond::seek_in_t<I...>)
-				XTAL_0FN_(to) (static_cast<S_ &&>(archetype{XTAL_REF_(xs)...,
-				    tuple_element_t<I + sizeof...(xs)>{}...}))
-				(bond::seek_to_t<size - sizeof...(xs)>{})
-			)
-		{
-		}
-		XTAL_VAL_(new,explicit)
-		homotype(make_q<typename T::revalue_type> auto &&...xs)
-		noexcept
-		requires un_v<same_q<decltype(T::devalue_f), decltype(T::revalue_f)>>
-		:	homotype(T::devalue_f(XTAL_REF_(xs))...)
-		{
+			_detail::copy_to<T::devalue_f>(S_::begin(), point_f(XTAL_REF_(xs)),
+				bond::fit<size_type>::minimum_f(size(), count_f(xs)));
 		}
 
 	};
@@ -290,8 +270,7 @@ public:
 	{
 		using S_ = holotype<T>;
 
-	public:
-		using S_::S_;
+	public:// ACCESS
 		using S_::self;
 		using S_::size;
 
@@ -302,13 +281,56 @@ public:
 		using devalue_type = value_type;
 		using revalue_type = value_type;
 
+		template <size_type I> using tuple_element   = typename S_::template tuple_element  <I>;
+		template <size_type I> using tuple_element_t = typename S_::template tuple_element_t<I>;
+
 	public:// CONSTRUCT
+		using S_::S_;
+		XTAL_VAL_(delete) (homotype, noexcept=default)
+		XTAL_VAL_(create) (homotype, noexcept=default)
+		XTAL_VAL_(move)   (homotype, noexcept=default)
+		XTAL_VAL_(copy)   (homotype, noexcept=default)
+		XTAL_VAL_(induce) (homotype, noexcept,homotype)
+	//	XTAL_VAL_(reduce) (homotype, noexcept,S_)
+
+		XTAL_VAL_(new,explicit) homotype(archetype const &&x_) noexcept : S_(static_cast<S_ const &&>(XTAL_MOV_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype const  &x_) noexcept : S_(static_cast<S_ const  &>(XTAL_REF_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype       &&x_) noexcept : S_(static_cast<S_       &&>(XTAL_MOV_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype        &x_) noexcept : S_(static_cast<S_        &>(XTAL_REF_(x_))) {}
+
+		XTAL_VAL_(new,explicit)
+		homotype(auto &&...xs)
+		noexcept
+		requires   (std::identity{} == T::devalue_f and sizeof...(xs) <  size) and
+		requires   {archetype{XTAL_REF_(xs) ...};}
+		:	homotype([]<auto ...I> (bond::seek_in_t<I...>, auto &&...xs)
+			XTAL_0FN_(to) (archetype{XTAL_REF_(xs)...,
+				(tuple_element_t<I    + sizeof...(xs)>{})...})
+				(bond::seek_to_t<size - sizeof...(xs)>{}, XTAL_REF_(xs)...))
+		{}
+		XTAL_VAL_(new,explicit)
+		homotype(auto &&...xs)
+		noexcept
+		requires   (std::identity{} == T::devalue_f and sizeof...(xs) == size) and
+		requires   {archetype{XTAL_REF_(xs) ...};}
+		:	homotype(archetype{XTAL_REF_(xs)...})
+		{}
+		XTAL_VAL_(new,explicit)
+		homotype(auto &&...xs)
+		noexcept
+		requires   (std::identity{} != T::devalue_f) and
+		requires   {archetype{         T::devalue_f(XTAL_REF_(xs))...};}
+		and different_q<std::identity, decltype(T::devalue_f)>
+		:	homotype(T::devalue_f(XTAL_REF_(xs))...)
+		{}
+
+	public:// FORM
 		/*!
 		\brief  	Reinvokes the current `template` (uniquely determined by the `bond::tag`s).
 		*/
 		template <class ...Xs> XTAL_TYP_(set) form   =          form_<T, Xs...>;
 		template <class ...Xs> XTAL_TYP_(set) form_t = typename form_<T, Xs...>::type;
-		
+
 		/*!
 		\returns	A specialized instance of the underlying template using the argument types `Xs...`.
 		*/
@@ -475,8 +497,8 @@ public:
 		XTAL_VAL_(return,inline,set)
 		element_f(auto &&o, index_type i)
 		noexcept -> decltype(auto)
+			requires fixed_valued_q<archetype>
 		{
-			static_assert(fixed_valued_q<archetype>);
 			auto const K_ind = T::deindex_f(N_ind + i);
 			return xtd::qualify_cast<archetype>(XTAL_REF_(o)).operator[](K_ind);
 		}
@@ -485,14 +507,15 @@ public:
 		XTAL_VAL_(return,inline,set)
 		coelement_f(auto &&o, auto &&...oo)
 		noexcept -> auto
+			requires requires  {T::template element_f<N_ind>(XTAL_REF_(o), XTAL_REF_(oo)...);}
 		{
 			return T::revalue_f(T::template element_f<N_ind>(XTAL_REF_(o), XTAL_REF_(oo)...));
 		}
 
-		XTAL_FN1_(go) (template <auto ...Ns> XTAL_VAL_(return,inline,get)    element, T::template   element_f<Ns...>)
-		XTAL_FN1_(go) (template <auto ...Ns> XTAL_VAL_(return,inline,let)  coelement, T::template coelement_f<Ns...>)
-		XTAL_FN1_(go) (template <auto ...Ns> XTAL_VAL_(return,inline,get) operator[], T::template   element_f<Ns...>)
-		XTAL_FN1_(go) (template <auto ...Ns> XTAL_VAL_(return,inline,let) operator(), T::template coelement_f<Ns...>)
+		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,get)    element, T, T::template   element_f<Ns...>)
+		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,let)  coelement, T, T::template coelement_f<Ns...>)
+		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,get) operator[], T, T::template   element_f<Ns...>)
+		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,let) operator(), T, T::template coelement_f<Ns...>)
 	//	XTAL_FN2_(to) (template <index_type N_ind > XTAL_VAL_(return,inline,let) operator() (       ), coelement<N_ind>())
 	//	XTAL_FN2_(to) (template <integral_q N_ind > XTAL_VAL_(return,inline,let) operator() (N_ind i), coelement(i))
 
@@ -570,6 +593,13 @@ struct bucket<Us ...> : bond::devise_condensed_s<bucket, Us...>
 {};
 
 
+////////////////////////////////////////////////////////////////////////////////
+
+XTAL_VAL_(let)
+bucket_f = [] XTAL_1FN_(call) (_detail::factory<bucket_t>::make);
+
+
+////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
 template <size_type N_ind> XTAL_VAL_(inline,let) get(bucket_q auto const &&o) noexcept -> decltype(auto) {return XTAL_MOV_(o).template   element<N_ind>();}

@@ -67,7 +67,7 @@ public:
 
 	public:// CONSTRUCT
 		using S_::S_;
-		
+
 	public:// OPERATE
 		using S_::operator+; using S_::operator+=;
 		using S_::operator-; using S_::operator-=;
@@ -136,8 +136,8 @@ public:
 		XTAL_VAL_(create) (homotype, noexcept=default)
 		XTAL_VAL_(move)   (homotype, noexcept=default)
 		XTAL_VAL_(copy)   (homotype, noexcept=default)
-		XTAL_VAL_(induce) (homotype, noexcept:homotype)
-		XTAL_VAL_(reduce) (homotype, noexcept:S_)
+		XTAL_VAL_(induce) (homotype, noexcept,homotype)
+		XTAL_VAL_(reduce) (homotype, noexcept,S_)
 
 		XTAL_VAL_(new,implicit)
 		homotype()
@@ -281,4 +281,3 @@ template <class U, auto N> struct quantity<std::plus            <U >(&)[N]> : qu
 ///////////////////////////////////////////////////////////////////////////////
 }/////////////////////////////////////////////////////////////////////////////
 XTAL_ENV_(pop)
-

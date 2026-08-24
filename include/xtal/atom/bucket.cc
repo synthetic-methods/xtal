@@ -1,11 +1,11 @@
 #pragma once
 #include "./any.cc"
-#include "./bucket.hh"// testing...
+
+#include "./couple.hh"
 
 
 
-
-
+#include "./bucket.hh"
 XTAL_ENV_(push)
 namespace xtal::atom::_test
 {/////////////////////////////////////////////////////////////////////////////////
@@ -30,18 +30,42 @@ static_assert(subjective_q<bucket_t<int(&)[1]>>);
 /**/
 TAG_("bucket")
 {
-	using _fit = bond::fit<>;
-	using T_delta = typename _fit::delta_type;
-	using T_sigma = typename _fit::sigma_type;
-	using T_alpha = typename _fit::alpha_type;
-	using T_aphex = typename _fit::aphex_type;
+	using U_fit = bond::fit<>;
+	using U_delta = typename U_fit::delta_type;
+	using U_sigma = typename U_fit::sigma_type;
+	using U_alpha = typename U_fit::alpha_type;
+	using U_aphex = typename U_fit::aphex_type;
+	using Z_alpha = couple_t<U_alpha, U_alpha>;
+	using Z_aphex = couple_t<U_aphex, Z_alpha>;
 
-	using W_alpha = bucket_t<T_alpha[2]>; using U_alpha_ = bucket_t<T_alpha(&)[1]>;
-	using W_aphex = bucket_t<T_aphex[2]>; using U_aphex_ = bucket_t<T_aphex(&)[1]>;
+	using W_alpha = bucket_t<U_alpha[2]>; using U_alpha_ = bucket_t<U_alpha(&)[1]>;
+	using W_aphex = bucket_t<U_aphex[2]>; using U_aphex_ = bucket_t<U_aphex(&)[1]>;
 
+	TRY_("bucket construction   (homogeneous)")
+	{
+		auto  const bar = U_aphex{1, 1};
+		auto  const baz = U_aphex{2, 1};
+		using       Foo = bucket_t<U_aphex[2]>;
+		//\
+		auto        foo =      Foo(bar, baz);
+		auto        foo = bucket_f(bar, baz);
+		TRUE_(bond::pack_item_f<0   >(foo) == U_aphex{1, 1});
+
+	}
+	TRY_("bucket construction (heterogeneous)")
+	{
+		auto  const bar = Z_aphex{U_aphex{1, 1}, Z_alpha{1, 1}};
+		auto  const baz = Z_aphex{U_aphex{2, 1}, Z_alpha{2, 1}};
+		using       Foo = bucket_t<Z_aphex[2]>;
+		//\
+		auto        foo =      Foo(bar, baz);
+		auto        foo = bucket_f(bar, baz);
+		TRUE_(bond::pack_item_f<0, 0>(foo) == U_aphex{1, 1});
+
+	}
 	TRY_("bucket nesting")
 	{
-		using Z_alpha = bucket_t<T_alpha[2][4][6]>;
+		using Z_alpha = bucket_t<U_alpha[2][4][6]>;
 
 		TRUE_(2 == fluid_shaped<         Z_alpha                                    >::extent());
 		TRUE_(4 == fluid_shaped<typename Z_alpha::value_type                        >::extent());
@@ -51,9 +75,9 @@ TAG_("bucket")
 	}
 	TRY_("bucket expansion")
 	{
-		using M2 = bucket_t<union FOO, T_alpha[2]>;
-		using W2 = bucket_t<           T_alpha[2]>;
-		using W3 = bucket_t<           T_alpha[3]>;
+		using M2 = bucket_t<union FOO, U_alpha[2]>;
+		using W2 = bucket_t<           U_alpha[2]>;
+		using W3 = bucket_t<           U_alpha[3]>;
 
 		static_assert(different_q<M2, W3>);
 
@@ -69,7 +93,7 @@ TAG_("bucket")
 	}
 	TRY_("bucket slicing (array)")
 	{
-		using W = bucket_t<T_alpha[2]>;
+		using W = bucket_t<U_alpha[2]>;
 
 		W w{1, 2};
 
@@ -84,7 +108,7 @@ TAG_("bucket")
 	}
 //	TRY_("bucket slicing (tuple)")
 //	{
-//		using W = bucket_t<T_alpha, T_sigma>;
+//		using W = bucket_t<U_alpha, U_sigma>;
 //		W w{1, 2};
 //
 //		auto  u = w.self(-one);
