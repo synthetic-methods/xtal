@@ -15,9 +15,9 @@ namespace xtal::atom
 Extends `quantity_multiplies` with the scalar sum/product,
 providing even/odd-reflection iff `size() == 2`.
 */
-template <class ...Us>	struct  couple;
-template <class ...Us>	using   couple_t = typename couple<Us...>::type; ///<\brief  Type-factory for `couple`.
-template <class ...Ts>	concept couple_q = bond::tag_inner_fixed_p<couple_t, Ts...>;
+template <class ...Us>	XTAL_TYP_(new)	couple;
+template <class ...Us>	XTAL_TYP_(let)	couple_t = typename couple<Us...>::type; ///<\brief  Type-factory for `couple`.
+template <class ...Ts>	XTAL_TYP_(ask)	couple_q = bond::classify_fixed_tag_p<couple_t, Ts...>;
 
 ///\brief Factory for `couple`.
 XTAL_VAL_(return,inline,let)
@@ -44,16 +44,17 @@ noexcept -> decltype(auto)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <class ...Us>
-struct couple
+template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
+struct couple<Us ...> : bond::devise_condensed_s<couple, Us...>
+{};
+template <class ...Us> requires in_v<bond::devise_condensed_p<Us...>> and un_q<xtd::multiplies<>, Us...>
+struct couple<Us...> : couple<Us..., xtd::multiplies<>>
+{};
+template <class ...Us> requires in_v<bond::devise_condensed_p<Us...>> and in_q<xtd::multiplies<>, Us...>
+struct couple<Us...>
 {
-	using _fit = bond::fit<Us...>;
-	using sigma_type = typename _fit::sigma_type;
-	using delta_type = typename _fit::delta_type;
-	using alpha_type = typename _fit::alpha_type;
-	
 	template <class T>
-	using endotype = typename quantity_multiplies<Us...>::template homotype<T>;
+	using endotype = typename quantity<Us...>::template homotype<T>;
 
 	template <class T>
 	using holotype = bond::compose_s<endotype<T>
@@ -64,7 +65,15 @@ struct couple
 	{
 		using S_ = holotype<T>;
 		using A_ = typename S_:: archetype;
+		using V_ = typename S_::scale_type;
+		using U_ = typename S_::value_type;
+		using U0 = typename S_::template tuple_element<0>::type;
 		static auto constexpr N_ = static_cast<int>(S_::size());
+
+		using U_fit = bond::fit<U0>;
+		using sigma_type = typename U_fit::sigma_type;
+		using delta_type = typename U_fit::delta_type;
+		using alpha_type = typename U_fit::alpha_type;
 
 	public:// ACCESS
 		using S_::size;
@@ -222,7 +231,7 @@ struct couple
 		noexcept -> auto
 		{
 			auto &s = self();
-			
+
 			XTAL_IF0
 			XTAL_0IF (N_pow ==  0) {return value_type{one};}
 			XTAL_0IF (N_pow ==  1) {return get<0>(s)/get<1>(s);}
@@ -313,9 +322,6 @@ struct couple
 	using type = bond::derive_t<homotype>;
 
 };
-template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct couple<Us ...> : bond::devise_condensed_s<couple, Us...>
-{};
 
 
 ////////////////////////////////////////////////////////////////////////////////

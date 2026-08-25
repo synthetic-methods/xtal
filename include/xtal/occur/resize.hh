@@ -13,7 +13,7 @@ namespace xtal::occur
 
 template <class ..._s> struct   resize;
 template <class ..._s> using    resize_t =  confined_t<resize< _s...>>;
-template <class ..._s> concept  resize_q = bond::tag_inner_p<resize, _s...> ;
+template <class ..._s> concept  resize_q = bond::classify_tag_p<resize, _s...> ;
 
 
 //////////////////////////////////////////////////////////////////////////////////

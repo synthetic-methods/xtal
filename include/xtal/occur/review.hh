@@ -13,7 +13,7 @@ namespace xtal::occur
 
 template <class ..._s> struct   review;
 template <class ..._s> using    review_t = confined_t<review<_s...>, bond::tag<review>>;
-template <class ..._s> concept  review_q = bond::tag_inner_p<review, _s...>;
+template <class ..._s> concept  review_q = bond::classify_tag_p<review, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -34,12 +34,12 @@ struct review<W>
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
-	
+
 	public:
 		using S_::S_;
 		using S_::self;
 		using S_::head;
-		
+
 		XTAL_FN1_(go) (XTAL_VAL_(return,inline,get) view, [] (auto &&o, auto &&...oo)
 		XTAL_0FN_(to) (XTAL_REF_(o).head(XTAL_REF_(oo)...)))
 

@@ -23,9 +23,9 @@ auto &x = get<0>(glob);
 auto &y = get<1>(glob);
 \endcode
 */
-template <class ...As>	struct   blob;
-template <class ...As>	using    blob_t = typename blob<As...>::type;
-template <class ...Ts>	concept  blob_q = bond::tag_inner_p<blob, Ts...>;
+template <class ...As>	XTAL_TYP_(new)	blob;
+template <class ...As>	XTAL_TYP_(let)	blob_t = typename blob<As...>::type;
+template <class ...Ts>	XTAL_TYP_(ask)	blob_q = bond::classify_tag_p<blob, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -55,7 +55,7 @@ struct blob
 
 	public:// CONSTRUCT
 		using S_::S_;
-	
+
 	public:// OPERATE
 
 		/*!

@@ -11,9 +11,9 @@ namespace xtal::atom
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-template <class ..._s> struct   buffer;
-template <class ..._s> using    buffer_t = typename buffer<_s...>::type;
-template <class ...Ts> concept  buffer_q = bond::tag_inner_p<buffer_t, Ts...>;
+template <class ..._s>	XTAL_TYP_(new)	buffer;
+template <class ..._s>	XTAL_TYP_(let)	buffer_t = typename buffer<_s...>::type;
+template <class ...Ts>	XTAL_TYP_(ask)	buffer_q = bond::classify_tag_p<buffer_t, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -69,7 +69,7 @@ struct buffer<A_data>
 
 		using                  reference  =        U_data &;
 		using            const_reference  =  const U_data &;
-		
+
 		using                    pointer  =        U_data *;
 		using              const_pointer  =  const U_data *;
 
@@ -77,7 +77,7 @@ struct buffer<A_data>
 		using             const_iterator  =  const U_data *;
 		using           reverse_iterator  =  std::reverse_iterator<      iterator >;
 		using     const_reverse_iterator  =  std::reverse_iterator<const_iterator >;
-	
+
 	private:
 		static auto constexpr value_size_ = _detail::aligned<value_type>::size;
 		using                 value_type_ =        T_data;
@@ -124,7 +124,7 @@ struct buffer<A_data>
 
 	public:// SIZE
 		using S_::size;
-	
+
 		/*!
 		\returns	The parameterized size.
 		*/
@@ -165,7 +165,7 @@ struct buffer<A_data>
 				throw std::bad_alloc{};
 			}
 		}
-	
+
 	protected:
 		/*!
 		\brief  	Allocates `sN` additional elements.
@@ -216,7 +216,7 @@ struct buffer<A_data>
 		XTAL_VAL_(delete) (homotype, {clear();})
 	//	XTAL_VAL_(delete) (homotype, noexcept=default)
 		XTAL_VAL_(create) (homotype, noexcept=default)
-	
+
 		XTAL_VAL_(new,implicit)    homotype(homotype                   const  &t) noexcept(std::is_nothrow_copy_constructible_v<value_type>) requires std::copy_constructible<value_type> and in_v<xtd::trivially_copyable<value_type>> = default;
 		XTAL_VAL_(new,implicit)    homotype(homotype                         &&t) noexcept(std::is_nothrow_move_constructible_v<value_type>) requires std::move_constructible<value_type> and in_v<xtd::trivially_movable <value_type>> = default;
 
@@ -397,7 +397,7 @@ struct buffer<A_data>
 			std::uninitialized_value_construct_n(offence_f(i0), sN);
 			return i0;
 		}
-		
+
 	protected:
 		XTAL_VAL_(inline,let)
 		inplace_back(auto &&...oo)

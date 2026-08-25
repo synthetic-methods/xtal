@@ -15,9 +15,9 @@ namespace xtal::atom
 \note    Abstract `quantity`.
 */
 
-template <class ...Us>	struct  quantify;
-template <class ...Us>	using   quantify_t = typename quantify<Us...>::type;
-template <class ...Us>	concept quantify_q = bond::tag_inner_fixed_p<quantify_t, Us...>;
+template <class ...Us>	XTAL_TYP_(new)	quantify;
+template <class ...Us>	XTAL_TYP_(let)	quantify_t = typename quantify<Us...>::type;
+template <class ...Us>	XTAL_TYP_(ask)	quantify_q = bond::classify_fixed_tag_p<quantify_t, Us...>;
 
 XTAL_VAL_(let) quantify_f = [] XTAL_1FN_(call) (_detail::factory<quantify_t>::make);
 
@@ -33,10 +33,6 @@ template <class U, auto  N, auto  ...Ns> struct   quantify<U(&)[N][Ns]...> : qua
 template <class ...Us>
 struct quantify
 {
-	using U_fit = bond::fit<Us...>;
-	using sigma_type = typename U_fit::sigma_type;
-	using delta_type = typename U_fit::delta_type;
-
 	template <class T>
 	using endotype = typename bucket<Us...>::template homotype<T>;
 
@@ -51,6 +47,10 @@ struct quantify
 		using V_ = typename S_::scale_type;
 		using U_ = typename S_::value_type;
 		using U0 = typename S_::template tuple_element<0>::type;
+
+		using U_fit = bond::fit<U0>;
+		using sigma_type = typename U_fit::sigma_type;
+		using delta_type = typename U_fit::delta_type;
 
 	public:// CONSTRUCT
 		using S_::S_;
@@ -78,7 +78,8 @@ struct quantify
 		template <class U, auto f>
 		XTAL_VAL_(set) zip_value_q = std::conditional_t<fixed_valued_q<A_>
 			,	constant_t<un_v<0, requires (U_ u_, U u) {f(u_, u);}   >>
-			,	constant_t<un_v<0, requires (Us u_, U u) {f(u_, u);}...>>
+			,	constant_t<un_v<0, requires (U0 u_, U u) {f(u_, u);}   >>
+		//	,	constant_t<un_v<0, requires (Us u_, U u) {f(u_, u);}...>>
 		>{}();
 
 		/*!
@@ -191,7 +192,7 @@ struct quantify
 		requires in_v<requires (value_type v) {v += u;}>
 		{
 			auto &s = self();
-			
+
 			bond::seek_to_e<size>([&]<constant_q I> (I)
 			XTAL_0FN -> void {
 				sigma_type constexpr  i{I{}};
@@ -212,7 +213,7 @@ struct quantify
 		{
 			auto &s = self();
 			value_type u{0};
-			
+
 			bond::seek_to_e<size>([&, this]<constant_q I> (I)
 			XTAL_0FN -> void {
 				sigma_type constexpr  i{I{}};
@@ -221,7 +222,7 @@ struct quantify
 				XTAL_0IF (0 < N_sgn) {u = xtd::plus_multiplies{}(XTAL_MOV_(u),    get<i>(s), get<i>(t));}
 				XTAL_0IF (N_sgn < 0) {u = xtd::plus_multiplies{}(XTAL_MOV_(u), _1*get<i>(s), get<i>(t));}
 			});
-			
+
 			return u;
 		}
 

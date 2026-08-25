@@ -15,7 +15,7 @@ namespace xtal::scheme
 */
 template <typename ..._s> struct   spooled;
 template <typename ..._s> using    spooled_t = confined_t<spooled<_s...>>;
-template <typename ..._s> concept  spooled_q = bond::tag_inner_p<spooled, _s...>;
+template <typename ..._s> concept  spooled_q = bond::classify_tag_p<spooled, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -26,15 +26,15 @@ template <bond::compose_q A>
 struct spooled<A>
 {
 	using superkind = bond::tag<spooled>;
-	
+
 	template <class S>
 	class subtype : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		template <class U>
 		using spool_t = typename A::template subtype<U>;
 
@@ -52,7 +52,7 @@ private:
 
 public:
 	using superkind = bond::tag<spooled>;
-	
+
 	template <class S>
 	class subtype;
 
@@ -60,10 +60,10 @@ public:
 	class subtype<S> : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		/*!
 		\brief  	Defines a resizable spool of predetermined-capacity with the given `value_type`.
 		*/
@@ -75,10 +75,10 @@ public:
 	class subtype<S> : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		/*!
 		\brief  	Defines a resizable spool of  undetermined capacity with the given `value_type`.
 		*/

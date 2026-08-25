@@ -21,7 +21,7 @@ Uses for indexing both events and voices in `processor::polymer.`
 */
 template <class ..._s>	struct  key;
 template <class ..._s>	using   key_s = bond::compose_s<let_t< _s...>, key<>>;
-template <class ..._s>	concept key_q = bond::tag_outer_p<key_s, _s...>;
+template <class ..._s>	concept key_q = bond::identify_tag_p<key_s, _s...>;
 template <           >	struct  key<> : cell::header<signed, bond::tag<key_s>> {};
 
 
@@ -33,4 +33,3 @@ XTAL_VAL_(let) key_f = [] XTAL_1FN_(call) (key_s<>);
 ///////////////////////////////////////////////////////////////////////////////
 }/////////////////////////////////////////////////////////////////////////////
 XTAL_ENV_(pop)
-

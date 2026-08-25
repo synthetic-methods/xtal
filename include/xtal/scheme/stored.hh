@@ -16,7 +16,7 @@ Provides random-access storage via the member-type `store_t<value_type>`.
 */
 template <typename ..._s> struct   stored;
 template <typename ..._s> using    stored_t = confined_t<stored<_s...>>;
-template <typename ..._s> concept  stored_q = bond::tag_inner_p<stored, _s...>;
+template <typename ..._s> concept  stored_q = bond::classify_tag_p<stored, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -28,15 +28,15 @@ template <bond::compose_q A>
 struct stored<A>
 {
 	using superkind = bond::tag<stored>;
-	
+
 	template <class S>
 	class subtype : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		/*!
 		\brief  	Defines a collection of unknown capacity with the given `value_type`.
 		*/
@@ -59,7 +59,7 @@ private:
 
 public:
 	using superkind = bond::tag<stored>;
-	
+
 	template <class S>
 	class subtype;
 
@@ -67,10 +67,10 @@ public:
 	class subtype<S> : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		/*!
 		\brief  	Defines a non-resizable collection of predetermined-capacity with the given `value_type`.
 		*/
@@ -82,10 +82,10 @@ public:
 	class subtype<S> : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		/*!
 		\brief  	Defines a     resizable collection of predetermined-capacity with the given `value_type`.
 		*/
@@ -97,10 +97,10 @@ public:
 	class subtype<S> : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		/*!
 		\brief  	Defines a     resizable collection of  undetermined capacity with the given `value_type`.
 		*/

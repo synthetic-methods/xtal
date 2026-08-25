@@ -26,10 +26,10 @@ TAG_("atom", "differential")
 	using Z_alpha = couple_t<U_alpha, U_alpha>;
 	using Z_aphex = couple_t<U_aphex, Z_alpha>;
 
-	using D1 = differential_t<int[1]>;
-	using D2 = differential_t<int[2]>;
-	using D3 = differential_t<int[3]>;
-	using D4 = differential_t<int[4]>;
+	using D1 = differential_t<xtd::plus<>, int[1]>;
+	using D2 = differential_t<xtd::plus<>, int[2]>;
+	using D3 = differential_t<xtd::plus<>, int[3]>;
+	using D4 = differential_t<xtd::plus<>, int[4]>;
 
 	TRY_("differential initialization")
 	{
@@ -41,10 +41,10 @@ TAG_("atom", "differential")
 	{
 		auto  const bar = U_aphex{1, 1};
 		auto  const baz = U_aphex{2, 1};
-		using       Foo = differential_multiplies_t<U_aphex[2]>;
+		using       Foo = differential_t<xtd::multiplies<>, U_aphex[2]>;
 		//\
 		auto        foo =                       Foo(bar, baz);
-		auto        foo = differential_multiplies_f(bar, baz);
+		auto        foo = differential_f<xtd::multiplies<>>(bar, baz);
 		++foo;
 		TRUE_(bond::pack_item_f<0   >(foo) == U_aphex{1, 3});
 
@@ -53,10 +53,10 @@ TAG_("atom", "differential")
 	{
 		auto  const bar = Z_aphex{U_aphex{1, 1}, Z_alpha{1, 1}};
 		auto  const baz = Z_aphex{U_aphex{2, 1}, Z_alpha{2, 1}};
-		using       Foo = differential_multiplies_t<Z_aphex[2]>;
+		using       Foo = differential_t<xtd::multiplies<>, Z_aphex[2]>;
 		//\
 		auto        foo =                       Foo(bar, baz);
-		auto        foo = differential_multiplies_f(bar, baz);
+		auto        foo = differential_f<xtd::multiplies<>>(bar, baz);
 		++foo;
 		TRUE_(bond::pack_item_f<0, 0>(foo) == U_aphex{1, 3});
 

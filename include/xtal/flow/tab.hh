@@ -14,15 +14,15 @@ namespace xtal::flow
 \brief
 Duplicates the `concept`s from `bond::tab`.
 */
-template <class T, class ...Ks> concept       tab_outer_q = bond::       tab_outer_q<T, Ks...>;
-template <class T, class ...Ks> concept tab_outer_fixed_q = bond:: tab_outer_fixed_q<T, Ks...>;
-template <class T, class ...Ks> concept       tab_inner_q = bond::       tab_inner_q<T, Ks...>;
-template <class T, class ...Ks> concept tab_inner_fixed_q = bond:: tab_inner_fixed_q<T, Ks...>;
+template <class T, class ...Ks> concept       identify_tab_q = bond::       identify_tab_q<T, Ks...>;
+template <class T, class ...Ks> concept identify_fixed_tab_q = bond:: identify_fixed_tab_q<T, Ks...>;
+template <class T, class ...Ks> concept       classify_tab_q = bond::       classify_tab_q<T, Ks...>;
+template <class T, class ...Ks> concept classify_fixed_tab_q = bond:: classify_fixed_tab_q<T, Ks...>;
 
-template <class K, class ...Ts> concept       tab_outer_p = bond::       tab_outer_p<K, Ts...>;
-template <class K, class ...Ts> concept tab_outer_fixed_p = bond:: tab_outer_fixed_p<K, Ts...>;
-template <class K, class ...Ts> concept       tab_inner_p = bond::       tab_inner_p<K, Ts...>;
-template <class K, class ...Ts> concept tab_inner_fixed_p = bond:: tab_inner_fixed_p<K, Ts...>;
+template <class K, class ...Ts> concept       identify_tab_p = bond::       identify_tab_p<K, Ts...>;
+template <class K, class ...Ts> concept identify_fixed_tab_p = bond:: identify_fixed_tab_p<K, Ts...>;
+template <class K, class ...Ts> concept       classify_tab_p = bond::       classify_tab_p<K, Ts...>;
+template <class K, class ...Ts> concept classify_fixed_tab_p = bond:: classify_fixed_tab_p<K, Ts...>;
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -45,7 +45,7 @@ struct tab
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
 		using T_ = typename S_::self_type;
-	
+
 	public:// CONSTRUCT
 		using S_::S_;
 

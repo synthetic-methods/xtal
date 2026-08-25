@@ -19,7 +19,7 @@ using namespace _retail::_detail;
 \brief
 Utility for constructing block from the given template.
 */
-template <template <class ...> class T_>
+template <template <class ...> class T_, class ...Us>
 struct factory
 {
 	/*!
@@ -41,10 +41,10 @@ struct factory
 		auto constexpr N  = sizeof...(xs);
 		XTAL_IF0
 		XTAL_0IF (same_q<std::identity, F>)             {return make<[] XTAL_1FN_(call) (objective_f)>(XTAL_REF_(xs) ...);}
-		XTAL_0IF (in_v<automorphism_p<F, X_>> and      same_q<Xs...>) {return T_<return_t<F, X_>[N]>{ (XTAL_REF_(xs))...};}
-		XTAL_0IF (un_v<automorphism_p<F, X_>> and      same_q<Xs...>) {return T_<return_t<F, X_>[N]>{f(XTAL_REF_(xs))...};}
-		XTAL_0IF (in_v<automorphism_p<F, X_>> and different_q<Xs...>) {return T_<return_t<F, Xs>...>{ (XTAL_REF_(xs))...};}
-		XTAL_0IF (un_v<automorphism_p<F, X_>> and different_q<Xs...>) {return T_<return_t<F, Xs>...>{f(XTAL_REF_(xs))...};}
+		XTAL_0IF (in_v<automorphism_p<F, X_>> and      same_q<Xs...>) {return T_<return_t<F, X_>[N], Us...>{ (XTAL_REF_(xs))...};}
+		XTAL_0IF (un_v<automorphism_p<F, X_>> and      same_q<Xs...>) {return T_<return_t<F, X_>[N], Us...>{f(XTAL_REF_(xs))...};}
+		XTAL_0IF (in_v<automorphism_p<F, X_>> and different_q<Xs...>) {return T_<return_t<F, Xs>..., Us...>{ (XTAL_REF_(xs))...};}
+		XTAL_0IF (un_v<automorphism_p<F, X_>> and different_q<Xs...>) {return T_<return_t<F, Xs>..., Us...>{f(XTAL_REF_(xs))...};}
 	}
 
 };

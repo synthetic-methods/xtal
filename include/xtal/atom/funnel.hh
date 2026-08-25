@@ -12,9 +12,9 @@ namespace xtal::atom
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-template <class ..._s> struct   funnel;
-template <class ..._s> using    funnel_t = typename funnel<_s...>::type;
-template <class ...Ts> concept  funnel_q = bond::tag_inner_p<funnel_t, Ts...>;
+template <class ..._s>	XTAL_TYP_(new)	funnel;
+template <class ..._s>	XTAL_TYP_(let)	funnel_t = typename funnel<_s...>::type;
+template <class ...Ts>	XTAL_TYP_(ask)	funnel_q = bond::classify_tag_p<funnel_t, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -43,7 +43,7 @@ struct funnel<A>
 		using U_point  = typename U_buffer::iterator;
 		using U_value  = typename U_buffer::value_type;
 		using U_count  = typename U_buffer::difference_type;
-		
+
 		U_buffer u_buffer;
 		U_count u_begin = 0;
 		U_count u_end   = 0;

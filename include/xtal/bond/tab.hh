@@ -26,8 +26,12 @@ Tags `subtype` while preserving Standard Layout.
 Avoids the `sizeof` inflation that can occur with multiple-inheritance
 (e.g. frustrated Empty Base Optimization).
 */
+template <class ...Ks>
+struct tab : bond::compose<tab<Ks>...>
+{
+};
 template <class K>
-struct tab
+struct tab<K>
 {
 	template <class S>
 	class subtype : public bond::compose_s<S>
@@ -70,27 +74,27 @@ struct tab
 template <class T, class ...Ks>  struct  tab_outer;
 template <class K, class ...Ts>  struct  tab_inner;
 #endif
-template <class T, class ...Ks>	concept tab_outer_q = tab_outer<based_t<T >,                based_t<Ks> ...>{}() ;///< Matches `T` with     consecutive `Ks...` in sequence.
-template <class T, class ...Ks>	concept tab_inner_q = tab_outer<based_t<T >, metaconstant_t<based_t<Ks>>...>{}() ;///< Matches `T` with non-consecutive `Ks...` in sequence.
+template <class T, class ...Ks>	concept identify_tab_q = tab_outer<based_t<T >,                based_t<Ks> ...>{}() ;///< Matches `T` with     consecutive `Ks...` in sequence.
+template <class T, class ...Ks>	concept classify_tab_q = tab_outer<based_t<T >, metaconstant_t<based_t<Ks>>...>{}() ;///< Matches `T` with non-consecutive `Ks...` in sequence.
 
-template <class K, class ...Ts>	concept tab_outer_p = (...and tab_outer_q<Ts, K>);///< Matches all `Ts...` with     consecutive `K`.
-template <class K, class ...Ts>	concept tab_inner_p = (...and tab_inner_q<Ts, K>);///< Matches all `Ts...` with non-consecutive `K`.
+template <class K, class ...Ts>	concept identify_tab_p = (...and identify_tab_q<Ts, K>);///< Matches all `Ts...` with     consecutive `K`.
+template <class K, class ...Ts>	concept classify_tab_p = (...and classify_tab_q<Ts, K>);///< Matches all `Ts...` with non-consecutive `K`.
 
-template <class T, class ...Ks>	concept tab_outer_fixed_q =  fixed_shaped_q<T    > and                              tab_outer_q<T , Ks...>  ;///< Matches `fixed_shaped_q` and `array_shaped_q|tab_outer_q`.
-template <class T, class ...Ks>	concept tab_inner_fixed_q =  fixed_shaped_q<T    > and                              tab_inner_q<T , Ks...>  ;///< Matches `fixed_shaped_q` and `array_shaped_q|tab_inner_q`.
-template <class K, class ...Ts>	concept tab_outer_fixed_p = (fixed_shaped_q<Ts...> and...and (array_shaped_q<Ts> or tab_outer_q<Ts, K    >));///< Matches `fixed_shaped_q` and `array_shaped_q|tab_outer_p`.
-template <class K, class ...Ts>	concept tab_inner_fixed_p = (fixed_shaped_q<Ts...> and...and (array_shaped_q<Ts> or tab_inner_q<Ts, K    >));///< Matches `fixed_shaped_q` and `array_shaped_q|tab_inner_p`.
+template <class T, class ...Ks>	concept identify_fixed_tab_q =  fixed_shaped_q<T    > and                              identify_tab_q<T , Ks...>  ;///< Matches `fixed_shaped_q` and `array_shaped_q|identify_tab_q`.
+template <class T, class ...Ks>	concept classify_fixed_tab_q =  fixed_shaped_q<T    > and                              classify_tab_q<T , Ks...>  ;///< Matches `fixed_shaped_q` and `array_shaped_q|classify_tab_q`.
+template <class K, class ...Ts>	concept identify_fixed_tab_p = (fixed_shaped_q<Ts...> and...and (array_shaped_q<Ts> or identify_tab_q<Ts, K    >));///< Matches `fixed_shaped_q` and `array_shaped_q|identify_tab_p`.
+template <class K, class ...Ts>	concept classify_fixed_tab_p = (fixed_shaped_q<Ts...> and...and (array_shaped_q<Ts> or classify_tab_q<Ts, K    >));///< Matches `fixed_shaped_q` and `array_shaped_q|classify_tab_p`.
 #ifndef XTAL_DOC
 template <class T,                    class ...Ks>                                                  struct tab_outer                     : std:: false_type {using type = void;};
 template <class T,                same_q<T> ...Ks> requires same_q<T, Ks...>                        struct tab_outer<T,           Ks...> : std::  true_type {using type =    T;};
-template <class T,    antecedent_q I, class ...Ks>                                                  struct tab_outer<T,       I , Ks...> :  tab_outer<        T ,               Ks...> {};
-template <class T,   intercedent_q I, class ...Ks>                                                  struct tab_outer<T,       I , Ks...> :  tab_outer<tab_s<T>, precedent_s<I>, Ks...> {};
-template <tab_q T,  metaconstant_q K, class ...Ks> requires different_q<tab_t<T>, typename K::type> struct tab_outer<T,       K , Ks...> :  tab_outer<tab_s<T>,             K,  Ks...> {};
-template <tab_q T,  metaconstant_q K, class ...Ks> requires      same_q<tab_t<T>, typename K::type> struct tab_outer<T,       K , Ks...> :  tab_outer<tab_s<T>,                 Ks...> {};
-template <tab_q T,           different_q<T> ...Ks>                                                  struct tab_outer<T, tab_t<T>, Ks...> :  tab_outer<tab_s<T>,                 Ks...> {};
+template <class T,    antecedent_q I, class ...Ks>                                                  struct tab_outer<T,       I , Ks...> : tab_outer<        T ,               Ks...> {};
+template <class T,   intercedent_q I, class ...Ks>                                                  struct tab_outer<T,       I , Ks...> : tab_outer<tab_s<T>, precedent_s<I>, Ks...> {};
+template <tab_q T,  metaconstant_q K, class ...Ks> requires different_q<tab_t<T>, typename K::type> struct tab_outer<T,       K , Ks...> : tab_outer<tab_s<T>,             K,  Ks...> {};
+template <tab_q T,  metaconstant_q K, class ...Ks> requires      same_q<tab_t<T>, typename K::type> struct tab_outer<T,       K , Ks...> : tab_outer<tab_s<T>,                 Ks...> {};
+template <tab_q T,           different_q<T> ...Ks>                                                  struct tab_outer<T, tab_t<T>, Ks...> : tab_outer<tab_s<T>,                 Ks...> {};
 
 template <class K,                    class ...Ts>                                                  struct tab_inner              : std:: false_type {using type = void;};
-template <class K,  tab_inner_q<K> T, class ...Ts>                                                  struct tab_inner<K, T, Ts...> : std::  true_type {using type = T   ;};
+template <class K,  classify_tab_q<K> T, class ...Ts>                                                  struct tab_inner<K, T, Ts...> : std::  true_type {using type = T   ;};
 template <class K,           class T, class ...Ts>                                                  struct tab_inner<K, T, Ts...> : tab_inner<K, Ts...> {};
 #endif
 template <class T,                    class ...Ks> using  tab_outer_t = typename tab_outer<T, Ks...>::type;///< Provides the type at the given path.

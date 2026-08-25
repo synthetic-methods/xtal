@@ -16,26 +16,16 @@ namespace xtal::atom
 \detail  Resolves as `*_group` based on the supplied operator.
 \todo    Refactor `bucket`s like `cell`s to allow `bond::compose`.
 */
-template <class     ...Us>	XTAL_TYP_(new) quantity_plus_multiplies;
-template <class     ...Us>	XTAL_TYP_(new) quantity_multiplies;
-template <class     ...Us>	XTAL_TYP_(new) quantity_plus;
-template <class     ...Us>	XTAL_TYP_(new) quantity;
-
-template <class     ...Us>	XTAL_TYP_(let) quantity_plus_multiplies_t     = typename quantity_plus_multiplies <Us...>::type;
-template <class     ...Us>	XTAL_TYP_(let) quantity_multiplies_t          = typename quantity_multiplies      <Us...>::type;
-template <class     ...Us>	XTAL_TYP_(let) quantity_plus_t                = typename quantity_plus            <Us...>::type;
-template <class     ...Us>	XTAL_TYP_(let) quantity_t                     = typename quantity                 <Us...>::type;
-
-template <class     ...Ts>	XTAL_TYP_(ask) quantity_plus_multiplies_q     = bond::tag_inner_fixed_p<quantity_plus_multiplies_t     , Ts...>;
-template <class     ...Ts>	XTAL_TYP_(ask) quantity_multiplies_q          = bond::tag_inner_fixed_p<quantity_multiplies_t          , Ts...>;
-template <class     ...Ts>	XTAL_TYP_(ask) quantity_plus_q                = bond::tag_inner_fixed_p<quantity_plus_t                , Ts...>;
-template <class     ...Ts>	XTAL_TYP_(ask) quantity_q = quantity_plus_q<Ts...> or quantity_multiplies_q<Ts...> or quantity_plus_multiplies_q<Ts...>;
+template <         class ...Us>	XTAL_TYP_(new) quantity;
+template <         class ...Us>	XTAL_TYP_(let) quantity_t = typename quantity<Us...>::type;
+template <class T, class ...Ks>	XTAL_TYP_(ask) quantity_q = bond::classify_fixed_tag_p<quantity_t, T    > and bond::classify_tab_q<T, Ks...>;
+template <class K, class ...Ts>	XTAL_TYP_(ask) quantity_p = bond::classify_fixed_tag_p<quantity_t, Ts...> and bond::classify_tab_p<K, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
 template <class ...Us>
-struct quantity_plus_multiplies
+struct quantity
 {
 private:
 	template <class T>
@@ -43,18 +33,21 @@ private:
 
 	template <class T>
 	using holotype = bond::compose_s<endotype<T>
-	,	bond::tag<quantity_plus_t>
-	,	bond::tag<quantity_multiplies_t>
-	,	bond::tag<quantity_plus_multiplies_t>
+	,	bond::tag<quantity_t>
 	>;
 
 public:
+	template <class T>
+	class homotype;
 	/*!
 	\brief
 	Extends `quantify` with component-wise multiplication and addition.
 	*/
 	template <class T>
-	class homotype : public holotype<T>
+	requires in_q<xtd::plus            <>, Us...>
+	and      in_q<xtd::     multiplies <>, Us...>
+	or       in_q<xtd::plus_multiplies <>, Us...>
+	class homotype<T> : public holotype<T>
 	{
 		using S_ = holotype<T>;
 		using A_ = typename S_:: archetype;
@@ -74,53 +67,33 @@ public:
 		using S_::operator*; using S_::operator*=;
 		using S_::operator/; using S_::operator/=;
 
-		XTAL_VAL_(return,inline,get) operator + (quantity_plus_q       auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w + self ( );}
-		XTAL_VAL_(return,inline,get) operator + (quantity_plus_q       auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add2_(w);}
-		XTAL_VAL_(return,inline,get) operator - (quantity_plus_q       auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub2_(w);}
-		XTAL_VAL_(mutate,inline,get) operator +=(quantity_plus_q       auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator -=(quantity_plus_q       auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator +=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s += T(w); return s;}
-		XTAL_VAL_(mutate,inline,get) operator -=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s -= T(w); return s;}
+		XTAL_VAL_(return,inline,get) operator + (quantity_q<xtd::plus_multiplies<>> auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w + self ( );}
+		XTAL_VAL_(return,inline,get) operator + (quantity_q<xtd::plus_multiplies<>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add2_(w);}
+		XTAL_VAL_(return,inline,get) operator - (quantity_q<xtd::plus_multiplies<>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub2_(w);}
+		XTAL_VAL_(mutate,inline,get) operator +=(quantity_q<xtd::plus_multiplies<>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator -=(quantity_q<xtd::plus_multiplies<>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator +=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s += T(w); return s;}
+		XTAL_VAL_(mutate,inline,get) operator -=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s -= T(w); return s;}
 
-		XTAL_VAL_(return,inline,get) operator * (quantity_multiplies_q auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w * self ( );}
-		XTAL_VAL_(return,inline,get) operator * (quantity_multiplies_q auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul2_(w);}
-		XTAL_VAL_(return,inline,get) operator / (quantity_multiplies_q auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div2_(w);}
-		XTAL_VAL_(mutate,inline,get) operator *=(quantity_multiplies_q auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator /=(quantity_multiplies_q auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator *=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s *= T(w); return s;}
-		XTAL_VAL_(mutate,inline,get) operator /=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s /= T(w); return s;}
+		XTAL_VAL_(return,inline,get) operator * (quantity_q<xtd::plus_multiplies<>> auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w * self ( );}
+		XTAL_VAL_(return,inline,get) operator * (quantity_q<xtd::plus_multiplies<>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul2_(w);}
+		XTAL_VAL_(return,inline,get) operator / (quantity_q<xtd::plus_multiplies<>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div2_(w);}
+		XTAL_VAL_(mutate,inline,get) operator *=(quantity_q<xtd::plus_multiplies<>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator /=(quantity_q<xtd::plus_multiplies<>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator *=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s *= T(w); return s;}
+		XTAL_VAL_(mutate,inline,get) operator /=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s /= T(w); return s;}
 
 	};
-	using type = bond::derive_t<homotype>;
-
-};
-template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct quantity_plus_multiplies<Us ...> : bond::devise_condensed_s<quantity_plus_multiplies, Us...>
-{};
-
-
-////////////////////////////////////////////////////////////////////////////////
-/*!
-\brief   Extends `quantify` with component-wise multiplication.
-*/
-template <class ...Us>
-struct quantity_multiplies
-{
-private:
-	template <class T>
-	using endotype = typename quantify<Us...>::template homotype<T>;
-
-	template <class T>
-	using holotype = bond::compose_s<endotype<T>, bond::tag<quantity_multiplies_t>>;
-
-public:
 	/*!
 	\brief   Extends `quantify` with component-wise multiplication.
 	*/
 	template <class T>
-	class homotype : public holotype<T>
+	requires un_q<std::plus            <>, Us...>
+	and      in_q<std::     multiplies <>, Us...>
+	and      un_q<xtd::plus_multiplies <>, Us...>
+	class homotype<T> : public bond::compose_s<holotype<T>>
 	{
-		using S_ = holotype<T>;
+		using S_ = bond::compose_s<holotype<T>>;
 		using A_ = typename S_:: archetype;
 		using U_ = typename S_::value_type;
 
@@ -166,13 +139,13 @@ public:
 		using S_::operator*; using S_::operator*=;
 		using S_::operator/; using S_::operator/=;
 
-		XTAL_VAL_(return,inline,get) operator * (quantity_multiplies_q auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w * self ( );}
-		XTAL_VAL_(return,inline,get) operator * (quantity_multiplies_q auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul2_(w);}
-		XTAL_VAL_(return,inline,get) operator / (quantity_multiplies_q auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div2_(w);}
-		XTAL_VAL_(mutate,inline,get) operator *=(quantity_multiplies_q auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator /=(quantity_multiplies_q auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator *=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s *= T(w); return s;}
-		XTAL_VAL_(mutate,inline,get) operator /=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s /= T(w); return s;}
+		XTAL_VAL_(return,inline,get) operator * (quantity_q<xtd::     multiplies<>> auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w * self ( );}
+		XTAL_VAL_(return,inline,get) operator * (quantity_q<xtd::     multiplies<>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul2_(w);}
+		XTAL_VAL_(return,inline,get) operator / (quantity_q<xtd::     multiplies<>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div2_(w);}
+		XTAL_VAL_(mutate,inline,get) operator *=(quantity_q<xtd::     multiplies<>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::mul1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator /=(quantity_q<xtd::     multiplies<>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::div1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator *=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s *= T(w); return s;}
+		XTAL_VAL_(mutate,inline,get) operator /=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s /= T(w); return s;}
 		/*!
 		\returns	The reduction of `self` w.r.t. multiplication.
 		*/
@@ -184,31 +157,11 @@ public:
 		}
 
 	};
-	using type = bond::derive_t<homotype>;
-
-};
-template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct quantity_multiplies<Us ...> : bond::devise_condensed_s<quantity_multiplies, Us...>
-{};
-
-
-////////////////////////////////////////////////////////////////////////////////
-/*!
-\brief   Extends `quantify` with component-wise addition.
-*/
-template <class ...Us>
-struct quantity_plus
-{
-private:
 	template <class T>
-	using endotype = typename quantify<Us...>::template homotype<T>;
-
-	template <class T>
-	using holotype = bond::compose_s<endotype<T>, bond::tag<quantity_plus_t>>;
-
-public:
-	template <class T>
-	class homotype : public holotype<T>
+	requires in_q<std::plus            <>, Us...>
+	and      un_q<std::     multiplies <>, Us...>
+	and      un_q<xtd::plus_multiplies <>, Us...>
+	class homotype<T> : public holotype<T>
 	{
 		using S_ = holotype<T>;
 		using A_ = typename S_:: archetype;
@@ -226,13 +179,13 @@ public:
 		using S_::operator+; using S_::operator+=;
 		using S_::operator-; using S_::operator-=;
 
-		XTAL_VAL_(return,inline,get) operator + (quantity_plus_q       auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w + self ( );}
-		XTAL_VAL_(return,inline,get) operator + (quantity_plus_q       auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add2_(w);}
-		XTAL_VAL_(return,inline,get) operator - (quantity_plus_q       auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub2_(w);}
-		XTAL_VAL_(mutate,inline,get) operator +=(quantity_plus_q       auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator -=(quantity_plus_q       auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub1_(w);}
-		XTAL_VAL_(mutate,inline,get) operator +=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s += T(w); return s;}
-		XTAL_VAL_(mutate,inline,get) operator -=(std::initializer_list<U_>         w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s -= T(w); return s;}
+		XTAL_VAL_(return,inline,get) operator + (quantity_q<xtd::plus           <>> auto const &w) const noexcept requires bond::tab_preference_p<decltype(w), T> {return w + self ( );}
+		XTAL_VAL_(return,inline,get) operator + (quantity_q<xtd::plus           <>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add2_(w);}
+		XTAL_VAL_(return,inline,get) operator - (quantity_q<xtd::plus           <>> auto const &w) const noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub2_(w);}
+		XTAL_VAL_(mutate,inline,get) operator +=(quantity_q<xtd::plus           <>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::add1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator -=(quantity_q<xtd::plus           <>> auto const &w)       noexcept requires bond::tab_precedence_p<T, decltype(w)> {return S_::sub1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator +=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s += T(w); return s;}
+		XTAL_VAL_(mutate,inline,get) operator -=(std::initializer_list<U_>                      w)       noexcept requires fixed_valued_q<A_>   {auto &s = self(); s -= T(w); return s;}
 		/*!
 		\returns	The reduction of `self` w.r.t. addition.
 		*/
@@ -240,7 +193,7 @@ public:
 		crush() const
 		noexcept -> auto
 		{
-			return S_::template reduce<std::plus<>{}>();
+			return S_::template reduce<xtd::plus<>{}>();
 		}
 
 	};
@@ -248,34 +201,71 @@ public:
 
 };
 template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct quantity_plus<Us ...> : bond::devise_condensed_s<quantity_plus, Us...>
+struct quantity<Us ...> : bond::devise_condensed_s<quantity, Us...>
 {};
 
 
 ////////////////////////////////////////////////////////////////////////////////
+/**/
+template <class ...Us> requires bond::devise_condensed_p<Us...>
+and in_q<xtd::plus            <>, Us...>
+and in_q<xtd::     multiplies <>, Us...>
+and un_q<xtd::plus_multiplies <>, Us...>
+struct quantity<Us...> : quantity<Us...,        xtd::plus_multiplies<>>
+{};
+template <class ...Us> requires bond::devise_condensed_p<Us...>
+and un_q<xtd::plus            <>, Us...>
+and un_q<xtd::     multiplies <>, Us...>
+and in_q<xtd::plus_multiplies <>, Us...>
+struct quantity<Us...> : quantity<Us..., xtd::plus<>, xtd::multiplies<>>
+{};
+template <class ...Us> requires bond::devise_condensed_p<Us...>
+and in_q<xtd::plus            <>, Us...>
+and un_q<xtd::     multiplies <>, Us...>
+and in_q<xtd::plus_multiplies <>, Us...>
+struct quantity<Us...> : quantity<Us...,              xtd::multiplies<>>
+{};
+template <class ...Us> requires bond::devise_condensed_p<Us...>
+and un_q<xtd::plus            <>, Us...>
+and in_q<xtd::     multiplies <>, Us...>
+and in_q<xtd::plus_multiplies <>, Us...>
+struct quantity<Us...> : quantity<Us..., xtd::plus<>                   >
+{};
+/***/
+/**/
+template <class ...Us> requires bond::devise_condensed_p<Us...>
+and un_q<                                   xtd::plus            <>,            Us ...>
+and un_q<                                   xtd::     multiplies <>,            Us ...>
+and un_q<                                   xtd::plus_multiplies <>,            Us ...>
+and in_v<bond::classify_tab_p<              xtd::plus            <>, unstruct_t<Us>...>>
+and in_v<bond::classify_tab_p<              xtd::     multiplies <>, unstruct_t<Us>...>>
+or  in_v<bond::classify_tab_p<              xtd::plus_multiplies <>, unstruct_t<Us>...>>
+struct   quantity<Us...> : quantity<Us ..., xtd::plus_multiplies <>>
+{};
+template <class ...Us> requires bond::devise_condensed_p<Us...>
+and un_q<                                   xtd::plus            <>,            Us ...>
+and un_q<                                   xtd::     multiplies <>,            Us ...>
+and un_q<                                   xtd::plus_multiplies <>,            Us ...>
+and un_v<bond::classify_tab_p<              xtd::plus            <>, unstruct_t<Us>...>>
+and in_v<bond::classify_tab_p<              xtd::     multiplies <>, unstruct_t<Us>...>>
+and un_v<bond::classify_tab_p<              xtd::plus_multiplies <>, unstruct_t<Us>...>>
+struct   quantity<Us...> : quantity<Us ..., xtd::     multiplies <>>
+{};
+template <class ...Us> requires bond::devise_condensed_p<Us...>
+and un_q<                                   xtd::plus            <>,            Us ...>
+and un_q<                                   xtd::     multiplies <>,            Us ...>
+and un_q<                                   xtd::plus_multiplies <>,            Us ...>
+and in_v<bond::classify_tab_p<              xtd::plus            <>, unstruct_t<Us>...>>
+and un_v<bond::classify_tab_p<              xtd::     multiplies <>, unstruct_t<Us>...>>
+and un_v<bond::classify_tab_p<              xtd::plus_multiplies <>, unstruct_t<Us>...>>
+struct   quantity<Us...> : quantity<Us ..., xtd::plus            <>>
+{};
 
-XTAL_VAL_(let) quantity_plus_multiplies_f = [] XTAL_1FN_(call) (_detail::factory<quantity_plus_multiplies_t >::make);
-XTAL_VAL_(let) quantity_multiplies_f      = [] XTAL_1FN_(call) (_detail::factory<quantity_multiplies_t      >::make);
-XTAL_VAL_(let) quantity_plus_f            = [] XTAL_1FN_(call) (_detail::factory<quantity_plus_t            >::make);
+/***/
+////////////////////////////////////////////////////////////////////////////////
 
-template <extra_scalar_q  ...Us> requires integral_variable_q   <               Us...          > struct quantity<Us...> : quantity_plus       <Us...> {};
-template <extra_vector_q     Us> requires integral_variable_q   <typename fixed<Us>::value_type> struct quantity<Us   > : quantity_plus       <Us   > {};
-template <extra_scalar_q  ...Us> requires quantity_plus_q       <               Us...          > struct quantity<Us...> : quantity_plus       <Us...> {};
-template <extra_vector_q     Us> requires quantity_plus_q       <typename fixed<Us>::value_type> struct quantity<Us   > : quantity_plus       <Us   > {};
-template <extra_scalar_q  ...Us> requires quantity_multiplies_q <               Us...          > struct quantity<Us...> : quantity_multiplies <Us...> {};
-template <extra_vector_q     Us> requires quantity_multiplies_q <typename fixed<Us>::value_type> struct quantity<Us   > : quantity_multiplies <Us   > {};
-
-template <class     ...Us> struct quantity<xtd::plus_multiplies <Us>   ...> : quantity_plus_multiplies <Us...  > {};///<\brief Resolves as `quantity_plus_multiplies`.;
-template <class U, auto N> struct quantity<xtd::plus_multiplies <U >   [N]> : quantity_plus_multiplies <U   [N]> {};///<\brief Resolves as `quantity_plus_multiplies`.
-template <class U, auto N> struct quantity<xtd::plus_multiplies <U >(&)[N]> : quantity_plus_multiplies <U(&)[N]> {};///<\brief Resolves as `quantity_plus_multiplies`.
-
-template <class     ...Us> struct quantity<std::     multiplies <Us>   ...> : quantity_multiplies      <Us...  > {};///<\brief Resolves as `quantity_multiplies`.;
-template <class U, auto N> struct quantity<std::     multiplies <U >   [N]> : quantity_multiplies      <U   [N]> {};///<\brief Resolves as `quantity_multiplies`.
-template <class U, auto N> struct quantity<std::     multiplies <U >(&)[N]> : quantity_multiplies      <U(&)[N]> {};///<\brief Resolves as `quantity_multiplies`.
-
-template <class     ...Us> struct quantity<std::plus            <Us>   ...> : quantity_plus            <Us...  > {};///<\brief Resolves as `quantity_plus`.;
-template <class U, auto N> struct quantity<std::plus            <U >   [N]> : quantity_plus            <U   [N]> {};///<\brief Resolves as `quantity_plus`.
-template <class U, auto N> struct quantity<std::plus            <U >(&)[N]> : quantity_plus            <U(&)[N]> {};///<\brief Resolves as `quantity_plus`.
+template <class ...Us>
+XTAL_VAL_(let) quantity_f = [] XTAL_1FN_(call) (_detail::factory<quantity_t, Us...>::make);
 
 
 ///////////////////////////////////////////////////////////////////////////////

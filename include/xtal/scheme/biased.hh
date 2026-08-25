@@ -15,7 +15,7 @@ Provides `bias()` determined from the constant provided within `As...`.
 */
 template <typename ..._s> struct   biased;
 template <typename ..._s> using    biased_t = confined_t<biased<_s...>>;
-template <typename ..._s> concept  biased_q = bond::tag_inner_p<biased, _s...>;
+template <typename ..._s> concept  biased_q = bond::classify_tag_p<biased, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -31,10 +31,10 @@ struct biased
 	class subtype : public bond::compose_s<S, superkind>
 	{
 		using S_ = bond::compose_s<S, superkind>;
-		
+
 	public:
 		using S_::S_;
-		
+
 		template <class U=U_bias>
 		XTAL_VAL_(return,inline,set)
 		bias()

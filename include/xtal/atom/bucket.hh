@@ -24,8 +24,8 @@ Supports expression-templates by way of `operator() (unsigned)`.
 template <class ...Us>	struct  bucket;
 template <class ...Us>	using   bucket_t = typename bucket<Us...>::type;
 
-template <class ...Ts>	concept bucket_q               = bond::tag_inner_p<bucket_t, Ts...>;
-template <class ...Ts>	concept bucket_revalued_q   = (...and different_q<decltype(Ts::revalue_f), std::identity>);
+template <class ...Ts>	concept bucket_q          = bond::classify_tag_p<bucket_t, Ts...>;
+template <class ...Ts>	concept bucket_revalued_q = (...and different_q<decltype(Ts::revalue_f), std::identity>);
 #ifndef XTAL_DOC
 template <class U, auto  N, auto ...Ns> struct   bucket<U   [N][Ns]...> : bucket<bucket_t<U[Ns]...>   [N]> {};
 template <class U, auto  N, auto ...Ns> struct   bucket<U(&)[N][Ns]...> : bucket<bucket_t<U[Ns]...>(&)[N]> {};
@@ -252,18 +252,30 @@ depending respectively on whether the supplied signature is referenced or unrefe
 template <class ...Us>
 struct bucket
 {
-private:
-//	TODO: Tag `form`ed type?
-	template <class T_, class ...Xs> struct form_            {using type = bond::compose_s<T_, bond::tagged<Xs...>>;};
-	template <class T_             > struct form_<T_, Us...> {using type = T_;};
-	template <class T_             > struct form_<T_       > {using type = T_;};
-
 public:
-	template <class T>
-	using endotype = typename bond::devise_compacted_s<_detail::superbucket, Us...>::template homotype<T>;
+	using idiokind = bond::devise_vaporized_s<           bond::tab, Us...>;
 
 	template <class T>
-	using holotype = bond::compose_s<endotype<T>, bond::tag<bucket_t>>;
+	using endokind = bond::devise_compacted_s<_detail::superbucket, Us...>;
+
+	template <class T>
+	using endotype = typename endokind<T>::template homotype<T>;
+
+	template <class T>
+	using holotype = bond::compose_s<endotype<T>
+	,	bond::tag<bucket_t>
+	,	idiokind
+	>;
+	template <class T_, class ...Xs>
+	struct form_
+	{
+		template <class ...U_>
+		using phenotype = bond::compose_s<T_, bond::tagged<Xs..., U_...>>;
+		using      type = bond::devise_vaporized_s<phenotype, Us...>;
+
+	};
+	template <class T_> struct form_<T_, Us...> {using type = T_;};
+	template <class T_> struct form_<T_       > {using type = T_;};
 
 	template <class T>
 	class homotype : public holotype<T>
@@ -512,10 +524,10 @@ public:
 			return T::revalue_f(T::template element_f<N_ind>(XTAL_REF_(o), XTAL_REF_(oo)...));
 		}
 
-		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,get)    element, T, T::template   element_f<Ns...>)
-		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,let)  coelement, T, T::template coelement_f<Ns...>)
-		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,get) operator[], T, T::template   element_f<Ns...>)
-		XTAL_FN1_(this) (template <auto ...Ns> XTAL_VAL_(return,inline,let) operator(), T, T::template coelement_f<Ns...>)
+		XTAL_FN1_(this) (T, template <auto ...Ns> XTAL_VAL_(return,inline,get)    element, T::template   element_f<Ns...>)
+		XTAL_FN1_(this) (T, template <auto ...Ns> XTAL_VAL_(return,inline,let)  coelement, T::template coelement_f<Ns...>)
+		XTAL_FN1_(this) (T, template <auto ...Ns> XTAL_VAL_(return,inline,get) operator[], T::template   element_f<Ns...>)
+		XTAL_FN1_(this) (T, template <auto ...Ns> XTAL_VAL_(return,inline,let) operator(), T::template coelement_f<Ns...>)
 	//	XTAL_FN2_(to) (template <index_type N_ind > XTAL_VAL_(return,inline,let) operator() (       ), coelement<N_ind>())
 	//	XTAL_FN2_(to) (template <integral_q N_ind > XTAL_VAL_(return,inline,let) operator() (N_ind i), coelement(i))
 

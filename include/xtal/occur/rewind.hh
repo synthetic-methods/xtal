@@ -13,7 +13,7 @@ namespace xtal::occur
 
 template <class ..._s> struct   rewind;
 template <class ..._s> using    rewind_t =        confined_t<rewind< _s...>>;
-template <class ..._s> concept  rewind_q = bond::tag_inner_p<rewind, _s...> ;
+template <class ..._s> concept  rewind_q = bond::classify_tag_p<rewind, _s...> ;
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -29,7 +29,7 @@ struct rewind<U>
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
 		using T_ = typename S_::self_type;
-	
+
 	public:// CONSTRUCT
 		using S_::S_;
 

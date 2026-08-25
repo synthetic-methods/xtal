@@ -13,7 +13,7 @@ namespace xtal::occur
 
 template <class ..._s> struct   restep;
 template <class ..._s> using    restep_t =  confined_t<restep< _s...>>;
-template <class ..._s> concept  restep_q = bond::tag_inner_p<restep, _s...> ;
+template <class ..._s> concept  restep_q = bond::classify_tag_p<restep, _s...> ;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -30,7 +30,7 @@ struct restep<U>
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
-	
+
 	public:// CONSTRUCT
 		using S_::S_;
 

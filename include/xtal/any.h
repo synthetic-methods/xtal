@@ -355,7 +355,7 @@ template <class X         > concept XTAL_NYM_(synthesized) = not ::std::same_as<
    SIG(auto &&...oo)       && noexcept                 {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\
 ///< Define `(const)? &&?` member function aliases.
 
-#define XTAL_FN1_this(SIG,TYP,...)\
+#define XTAL_FN1_this(TYP,SIG,...)\
    SIG(auto &&...oo) const  & noexcept requires requires {__VA_ARGS__(XTAL_ANY_(TYP const  &), XTAL_REF_(oo)...);} {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
    SIG(auto &&...oo)        & noexcept requires requires {__VA_ARGS__(XTAL_ANY_(TYP        &), XTAL_REF_(oo)...);} {return __VA_ARGS__(           (*this), XTAL_REF_(oo)...);}\
    SIG(auto &&...oo) const && noexcept requires requires {__VA_ARGS__(XTAL_ANY_(TYP const &&), XTAL_REF_(oo)...);} {return __VA_ARGS__(::std::move(*this), XTAL_REF_(oo)...);}\

@@ -40,10 +40,10 @@ struct slider
 			{
 				static_assert(flow::any_q<R>);
 				using R_ = bond::compose_s<R, superkind>;
-			
+
 			public:// CONSTRUCT
 				using R_::R_;
-				
+
 				using typename R_::delay_type;
 				using typename R_::event_type;
 
@@ -51,7 +51,7 @@ struct slider
 				using V_limits = std::numeric_limits<delay_type>;
 				using U_layout = typename R_::event_type::layout_type;
 				using U_hold = typename fluid<U_layout>::value_type;
-				using U_ramp = atom::differential_plus_t<U_layout>;
+				using U_ramp = atom::differential_t<xtd::plus<>, U_layout>;
 				using E_hold = flow::cue_s<U_hold>;
 				using E_ramp = flow::cue_s<U_ramp>;
 				using E_pipe = typename S_::template spool_t<E_ramp>;
@@ -130,7 +130,7 @@ struct slider
 					return [this, ...oo=XTAL_REF_(oo)] XTAL_1FN_(and) (R_::template flux<N_ion>(XTAL_MOV_(oo)...))
 						(tail_(0).template flux<N_ion>(U_ramp{XTAL_REF_(o)}));
 				}
-				
+
 			protected:
 				/*!
 				\brief   Enqueues the given gradient event.
@@ -151,7 +151,7 @@ struct slider
 				{
 					enqueue(E_ramp(v, U_ramp{XTAL_REF_(oo)...}));
 				}
-				
+
 				/*!
 				\brief   Deconstructs and enqueues the given event.
 				*/
@@ -186,7 +186,7 @@ struct slider
 					}
 					enqueue(t1, XTAL_REF_(x1));
 				}
-			
+
 			protected:
 				/*!
 				\brief   Reset the play-head, clearing all processed events, bringing forward any future events.

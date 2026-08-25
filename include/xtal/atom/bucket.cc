@@ -75,11 +75,31 @@ TAG_("bucket")
 	}
 	TRY_("bucket expansion")
 	{
-		using M2 = bucket_t<union FOO, U_alpha[2]>;
-		using W2 = bucket_t<           U_alpha[2]>;
-		using W3 = bucket_t<           U_alpha[3]>;
+		using W3 = bucket_t<             U_alpha[3]>;
+		using W2 = bucket_t<             U_alpha[2]>;
+		using D2 = bucket_t<union _PLUS, U_alpha[2]>;
+		using C2 = bucket_t<std::plus<>, U_alpha[2]>;
+		using B2 = typename C2::template form_t<U_delta, U_delta>;
 
-		static_assert(different_q<M2, W3>);
+		static_assert(2 == D2::size());
+		static_assert(2 == C2::size());
+		static_assert(2 == B2::size());
+
+		static_assert(bond::classify_tab_p<union _PLUS, D2>);
+		static_assert(bond::classify_tab_p<std::plus<>, C2>);
+		static_assert(bond::classify_tab_p<std::plus<>, B2>);
+
+		static_assert(bond::identify_tab_p<union _PLUS, D2>);
+		static_assert(bond::identify_tab_p<std::plus<>, C2>);
+		static_assert(bond::identify_tab_p<std::plus<>, B2>);
+
+		static_assert(bond::identify_tab_q<D2, union _PLUS, tag<bucket_t>>);
+		static_assert(bond::identify_tab_q<C2, std::plus<>, tag<bucket_t>>);
+		static_assert(bond::identify_tab_q<B2, std::plus<>, tag<bucket_t>>);
+
+		static_assert(different_q<W2, D2>);
+		static_assert(different_q<W2, C2>);
+		static_assert(different_q<W2, B2>);
 
 		auto w2 = W2{1, 2}; auto _w3 = w2.twin(cardinal_constant_t<3>{});
 		auto w3 = W3{1, 2};

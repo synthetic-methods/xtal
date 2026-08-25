@@ -11,9 +11,9 @@ namespace xtal::atom::_test
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-static_assert(bond::tag_inner_p<couple_t, couple_t<int[2]>>);
-static_assert(bond::tag_inner_fixed_p<couple_t, couple_t<int[2]>>);
-static_assert(bond::tag_inner_fixed_p<couple_t, couple_t<int[2]>, int[2]>);
+static_assert(bond::classify_tag_p<couple_t, couple_t<int[2]>>);
+static_assert(bond::classify_fixed_tag_p<couple_t, couple_t<int[2]>>);
+static_assert(bond::classify_fixed_tag_p<couple_t, couple_t<int[2]>, int[2]>);
 static_assert(couple_q<couple_t<int[2]>, int[2]>);
 
 static_assert(complete_q<couple_t<float, double>>);
@@ -30,7 +30,7 @@ static_assert(xtd::fungible_with<std::array<float, 2>,
 TAG_("couple")
 {
 
-	
+
 	using _fit = bond::fit<>;
 	using T_delta = typename _fit::delta_type;
 	using T_sigma = typename _fit::sigma_type;
@@ -56,7 +56,7 @@ TAG_("couple")
 		static_assert(not bond::tab_comparable_q< V1, _V1>);// `not ==` (shallow)
 		static_assert(    bond::tab_compatible_q< V1,  V1>);// `    ==`
 		static_assert(not bond::tab_compatible_q< V1, _V1>);// `not ==`
-		
+
 		static_assert(    bond::tab_precedence_p< V1, _V1>);// `    <=`
 		static_assert(not bond::tab_preference_p< V1,  V1>);// `    < `
 		static_assert(not bond::tab_precedence_p<_V1,  V1>);// `not <=`
@@ -133,7 +133,7 @@ TAG_("couple")
 
 		auto bar = W{2.0, 0.5};
 		auto foo = bar.reflection();
-		
+
 		TRUE_(get<0>(foo) == bar.template reflection<+1>());
 		TRUE_(get<1>(foo) == bar.template reflection<-1>());
 		TRUE_(get<0>(foo) == 2.5);
@@ -142,27 +142,31 @@ TAG_("couple")
 	}
 	TRY_("couple refactoring")
 	{
-		using U = T_sigma;
-		using U1 = couple_t<U[1]>;
-		using U2 = couple_t<U[2]>;
-		using U3 = couple_t<U[3]>;
-		using U4 = couple_t<U[4]>;
+		using U0 = T_sigma;
+		using U1 = couple_t<U0[1]>;
+		using U2 = couple_t<U0[2]>;
+		using U3 = couple_t<U0[3]>;
+		using U4 = couple_t<U0[4]>;
+		using V4 = typename U4::form_t<U0[4]>;
+
+		static_assert(quantity_q<U4, xtd::multiplies<>>);
+		static_assert(quantity_q<V4, xtd::multiplies<>>);
+		static_assert(same_q<U4, V4>);
 
 	//	TRUE_(U4{2, 12, 6, 2}.extremal() == U2{2, 12});
 
-
 		U4 const xs_expected { 1,  2,  1,  2};
 		U4 const xs_provided { 2, 12,  6,  2};
-		
+
 		auto const xs_extents = xs_provided/xs_expected;
 		auto const ys_extent  = xs_extents.maximum();
-		
+
 		U3 const ys_expected { 2,  1,  2};
 		U3 const ys_provided = ys_expected*ys_extent;
 
 		TRUE_(xs_extents == U4{2, 6, 6, 1});
 		TRUE_(ys_extent   == 6);
-		
+
 		TRUE_(xs_provided.sum() == 22);
 		TRUE_(ys_provided.sum() == 30);
 
@@ -175,10 +179,10 @@ TAG_("couple")
 
 		using simplex_val = couple_t<float   [N]>;
 		using simplex_ref = couple_t<float(&)[N]>;
-		
+
 		using complex_val = std::complex<simplex_val>;
 		using complex_ref = std::complex<simplex_ref>;
-		
+
 		simplex_ref bar_re{std::span(foo[0], 4)};
 		simplex_ref bar_im{std::span(foo[1], 4)};
 		complex_ref bar{bar_re, bar_im};

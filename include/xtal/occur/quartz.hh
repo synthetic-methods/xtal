@@ -13,7 +13,7 @@ namespace xtal::occur
 
 template <class ..._s>	struct   quartz;
 template <class ..._s>	using    quartz_t =  confined_t<quartz<_s...>>;
-template <class ..._s>	concept  quartz_q = bond::tag_inner_p<quartz, _s...>;
+template <class ..._s>	concept  quartz_q = bond::classify_tag_p<quartz, _s...>;
 
 
 //////////////////////////////////////////////////////////////////////////////////

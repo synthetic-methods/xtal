@@ -16,7 +16,7 @@ Provides local arena-like storage via `stash()` using `atom::blob`.
 */
 template <typename ...Ts> struct   stashed;
 template <typename ...Ts> using    stashed_t = confined_t<stashed<Ts...>>;
-template <typename ..._s> concept  stashed_q = bond::tag_inner_p<stashed, _s...>;
+template <typename ..._s> concept  stashed_q = bond::classify_tag_p<stashed, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -34,7 +34,7 @@ struct stashed
 
 	public:// CONSTRUCT
 		using S_::S_;
-		
+
 	public:// ACCESS
 		using S_::head;
 
@@ -45,7 +45,7 @@ struct stashed
 		XTAL_FN2_(to) (template <class V> requires variable_q<V>
 		XTAL_VAL_(return,inline,get) stash1(V const &v), get<0>(head().form(v)))
 		///<\returns	The contents of `stash` as the value `V` prior to replacement with `vv`.
-		
+
 		XTAL_FN2_(to) (template <class ...Vs> requires variable_q<Vs...>
 		XTAL_VAL_(return,inline,get) stash(), head().template form<Vs...>())
 		///<\returns	The contents of `stash` as a tuple of `Vs &...`.
@@ -53,7 +53,7 @@ struct stashed
 		XTAL_FN2_(to) (template <class ...Vs> requires variable_q<Vs...>
 		XTAL_VAL_(return,inline,get) stash(Vs const &...vs), head().form(vs...))
 		///<\returns	The contents of `stash` as a tuple of `Vs  ...` prior to replacement with `vs...`.
-		
+
 		template <auto u>
 		XTAL_VAL_(inline,let) stash(                 ) noexcept -> void {head().fill(u  );}///< Clears/fills `stash` with the given `byte`.
 		XTAL_VAL_(inline,let) stash(constant_t<>     ) noexcept -> void {head().fill(0  );}///< Clears/fills `stash` with the given `byte`.

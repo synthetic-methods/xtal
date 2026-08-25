@@ -21,7 +21,7 @@ The member `type` is defined by `inferred_t<Ts...>`.
 */
 template <class ...Ts>	struct    packed;
 template <class ...Ts>	using     packed_t = typename packed<Ts...>::type;///<\brief Produces the `type` for `packed<Ts...>`.
-template <class ...Ts>	concept   packed_q = bond::tag_inner_p<packed, Ts...>;///<\brief Determines whether `Ts...` were decorated by `packed`.
+template <class ...Ts>	concept   packed_q = bond::classify_tag_p<packed, Ts...>;///<\brief Determines whether `Ts...` were decorated by `packed`.
 
 XTAL_VAL_(let) packed_f = []<class ...Ts> (Ts &&...ts)
 XTAL_0FN_(to) (packed_t<Ts...>(static_cast<Ts &&> (ts)...));
