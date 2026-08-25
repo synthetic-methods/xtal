@@ -211,6 +211,10 @@ struct defer_field
 		:	S_{XTAL_REF_(oo)...}
 		,	body_part(member_f<head_type>(XTAL_REF_(o)))
 		{}
+		XTAL_VAL_(new,explicit) subtype(head_type const  &o, auto &&...oo) noexcept : S_{XTAL_REF_(oo)...}, body_part(member_f<head_type>(          o )) {}
+		XTAL_VAL_(new,explicit) subtype(head_type        &o, auto &&...oo) noexcept : S_{XTAL_REF_(oo)...}, body_part(member_f<head_type>(          o )) {}
+		XTAL_VAL_(new,explicit) subtype(head_type const &&o, auto &&...oo) noexcept : S_{XTAL_REF_(oo)...}, body_part(member_f<head_type>(XTAL_MOV_(o))) {}
+		XTAL_VAL_(new,explicit) subtype(head_type       &&o, auto &&...oo) noexcept : S_{XTAL_REF_(oo)...}, body_part(member_f<head_type>(XTAL_MOV_(o))) {}
 
 		/*!
 		\returns	The kernel-body (prior to reconstruction using the given arguments, if provided).

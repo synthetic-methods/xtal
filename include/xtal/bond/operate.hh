@@ -34,7 +34,14 @@ struct operate : Fs...
 	template <class ...Ts> XTAL_VAL_(inline,let) operator() (std::variant<Ts...>        &v) noexcept -> decltype(auto) {return std::visit(XTAL_REF_(v), *this);}
 	template <class ...Ts> XTAL_VAL_(inline,let) operator() (std::variant<Ts...> const  &v) noexcept -> decltype(auto) {return std::visit(XTAL_REF_(v), *this);}
 
-	template <class T>
+	template <constant_q T>
+	XTAL_VAL_(return,inline,set)
+	object()
+	noexcept -> auto
+	{
+		return object<XTAL_ALL_(T{}())>();
+	}
+	template <variable_q T>
 	XTAL_VAL_(return,inline,set)
 	object()
 	noexcept -> auto
@@ -42,30 +49,95 @@ struct operate : Fs...
 		using U = based_t<T>;
 		XTAL_IF0
 		XTAL_0IF_(to) (static_cast<U>(operate{}()))
-		XTAL_0IF_(to) (U(operate{}()))
-		XTAL_0IF_(to) (U{operate{}()})
+		XTAL_0IF_(to)              (U(operate{}()))
+		XTAL_0IF_(to)              (U{operate{}()})
 	}
-	template <class T>
+
+	template <constant_q T>
 	XTAL_VAL_(return,inline,set)
-	subject()
+	scalar(auto &&...oo)
 	noexcept -> auto
 	{
-		using U = based_t<T>;
-		using V = typename fluid<U>::value_type;
-		if constexpr (un_q<U, V> and complete_q<decltype(object<V>())>) {
-			return subject<V>();
-		}
-		else {
-			return  object<U>();
-		}
+		return scalar<XTAL_ALL_(T{}())>(XTAL_REF_(oo)...);
 	}
-	template <class T>
+	template <inapplicable_q T, variable_q U=T> requires un_v<based_q<T, U>>
 	XTAL_VAL_(return,inline,set)
-	surject()
+	scalar(auto &&...oo)
 	noexcept -> auto
 	{
-		return operate{[] XTAL_1FN_(to) (bond::fit<T>::alpha_1/object<T>())};
+		return scalar<based_t<T>, based_t<U>>(XTAL_REF_(oo)...);
 	}
+	/*!
+	\brief   Reproduces the constant at the required resolution.
+	*/
+	template <inapplicable_q T, variable_q U=T> requires in_v<based_q<T, U>>
+	XTAL_VAL_(return,inline,set)
+	scalar(auto &&o)
+	noexcept -> auto
+	{
+		using _U = typename fluid<U>::value_type;
+		XTAL_IF0
+		XTAL_0IF                (same_q<U, _U>) {return U(XTAL_REF_(o));}
+		XTAL_0IF             (incomplete_q<_U>) {return U(XTAL_REF_(o));}
+		XTAL_0IF_(else)                         {return U(scalar<T, _U>(XTAL_REF_(o)));}
+	}
+	/*!
+	\brief   Reduces the type resolution such that it can be applied as a scalar.
+	*/
+	template <inapplicable_q T, variable_q U=T>requires in_v<based_q<T, U>>
+	XTAL_VAL_(return,inline,set)
+	scalar()
+	noexcept -> auto
+	{
+		using _U = typename fluid<U>::value_type;
+		XTAL_IF0
+		XTAL_0IF                (same_q<U, _U>) {return object<    U>();}
+		XTAL_0IF             (incomplete_q<_U>) {return object<    U>();}
+		XTAL_0IF (requires (T t, U u) {t | u;}) {return scalar<T, _U>();}
+		XTAL_0IF (requires (T t, U u) {t + u;}) {return scalar<T, _U>();}
+		XTAL_0IF (requires (T t, U u) {t & u;}) {return scalar<T, _U>();}
+		XTAL_0IF (requires (T t, U u) {t * u;}) {return scalar<T, _U>();}
+		XTAL_0IF_(else)                         {return object<    U>();}
+	//	TODO: Make operational requirements explicit.
+	}
+
+
+	template <constant_q T>
+	XTAL_VAL_(return,inline,set)
+	versor(auto &&...oo)
+	noexcept -> auto
+	{
+		return versor<XTAL_ALL_(T{}())>(XTAL_REF_(oo)...);
+	}
+	template <inapplicable_q T, variable_q U=T> requires un_v<based_q<T, U>>
+	XTAL_VAL_(return,inline,set)
+	versor(auto &&...oo)
+	noexcept -> auto
+	{
+		return versor<based_t<T>, based_t<U>>(XTAL_REF_(oo)...);
+	}
+	/*!
+	\brief   Reduces the type resolution and provides the reciprocal.
+	*/
+	template <inapplicable_q T, variable_q U=T> requires in_v<based_q<T, U>>
+	XTAL_VAL_(return,inline,set)
+	versor()
+	noexcept -> auto
+	{
+		static_assert(not std::is_pointer_v<T>);
+		using _U = typename fluid<U>::value_type;
+		auto constexpr _U_1 = scalar<T, _U>(1.f);
+		auto constexpr  U_1 = scalar<T,  U>(1.f);
+		auto constexpr  U_o = scalar<T,  U>();
+		auto constexpr  T_o = object<T    >();
+		auto constexpr  V_o = operate<decltype([] XTAL_1FN_(to) (U_1/U_o))>{};
+		XTAL_IF0
+		XTAL_0IF                (same_q<U, _U>) {return V_o;}
+		XTAL_0IF             (incomplete_q<_U>) {return V_o;}
+		XTAL_0IF         (requires {_U_1/T_o;}) {return versor<T, _U>();}
+		XTAL_0IF_(else)                         {return V_o;}
+	}
+
 
 	template <class T>
 	XTAL_VAL_(return,inline,implicit)
@@ -103,15 +175,15 @@ struct operate : Fs...
 	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator <=> (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t <=> object<T>())
 	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  == (T const &t, same_q<operate> auto const &) noexcept -> bool   requires XTAL_TRY_(to) (t  == object<T>())
 
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  -  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  -  t)
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  +  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  +  t)
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  *  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  *  t)
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  /  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  /  t)
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  %  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  %  t)
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  &  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  &  t)
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  ^  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  ^  t)
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  |  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (subject<T>()  |  t)
-	
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  -  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  -  t)
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  +  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  +  t)
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  *  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  *  t)
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  /  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  /  t)
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  %  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  %  t)
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  &  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  &  t)
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  ^  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  ^  t)
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  |  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (scalar<T>()  |  t)
+
 	template <    constant_q T> XTAL_VAL_(return,inline,met) operator  -  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (operate<decltype([] XTAL_1FN_(to) (operate{}() - T{}()))>{})
 	template <    constant_q T> XTAL_VAL_(return,inline,met) operator  +  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (operate<decltype([] XTAL_1FN_(to) (operate{}() + T{}()))>{})
 	template <    constant_q T> XTAL_VAL_(return,inline,met) operator  *  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (operate<decltype([] XTAL_1FN_(to) (operate{}() * T{}()))>{})
@@ -121,27 +193,27 @@ struct operate : Fs...
 	template <    constant_q T> XTAL_VAL_(return,inline,met) operator  ^  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (operate<decltype([] XTAL_1FN_(to) (operate{}() ^ T{}()))>{})
 	template <    constant_q T> XTAL_VAL_(return,inline,met) operator  |  (same_q<operate> auto const &, T const &t) noexcept -> auto   requires XTAL_TRY_(to) (operate<decltype([] XTAL_1FN_(to) (operate{}() | T{}()))>{})
 
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  -  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  -  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  +  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  +  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  *  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  *  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  /  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  *  surject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  %  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  %  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  &  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  &  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  ^  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  ^  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  |  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  |  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator >>  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t >>  subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator <<  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t <<  subject<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  -  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  -  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  +  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  +  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  *  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  *  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  /  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  *  versor<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  %  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  %  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  &  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  &  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  ^  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  ^  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator  |  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t  |  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator >>  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t >>  scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(return,inline,met) operator <<  (T const &t, same_q<operate> auto const &) noexcept -> auto   requires XTAL_TRY_(to) (t <<  scalar<T>())
 
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  -= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  -= subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  += (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  += subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  *= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  *= subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  /= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  *= surject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  %= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  %= subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  &= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  &= subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  ^= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  ^= subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  |= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  |= subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator <<= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t <<= subject<T>())
-	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator >>= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t >>= subject<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  -= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  -= scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  += (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  += scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  *= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  *= scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  /= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  *= versor<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  %= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  %= scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  &= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  &= scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  ^= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  ^= scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator  |= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t  |= scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator <<= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t <<= scalar<T>())
+	template <inapplicable_p T> XTAL_VAL_(mutate,inline,met) operator >>= (T       &t, same_q<operate> auto const &) noexcept -> auto & requires XTAL_TRY_(to) (t >>= scalar<T>())
 
 };
 template <inapplicable_q T>

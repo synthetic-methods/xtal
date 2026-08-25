@@ -293,10 +293,10 @@ public:
 		XTAL_VAL_(induce) (homotype, noexcept,homotype)
 	//	XTAL_VAL_(reduce) (homotype, noexcept,S_)
 
-		XTAL_VAL_(new,explicit) homotype(archetype const &&x_) noexcept : S_(static_cast<S_ const &&>(XTAL_MOV_(x_))) {}
-		XTAL_VAL_(new,explicit) homotype(archetype const  &x_) noexcept : S_(static_cast<S_ const  &>(XTAL_REF_(x_))) {}
-		XTAL_VAL_(new,explicit) homotype(archetype       &&x_) noexcept : S_(static_cast<S_       &&>(XTAL_MOV_(x_))) {}
-		XTAL_VAL_(new,explicit) homotype(archetype        &x_) noexcept : S_(static_cast<S_        &>(XTAL_REF_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype const  &x_) noexcept : S_(xtd::qualify_cast<S_>(XTAL_REF_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype        &x_) noexcept : S_(xtd::qualify_cast<S_>(XTAL_REF_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype const &&x_) noexcept : S_(xtd::qualify_cast<S_>(XTAL_MOV_(x_))) {}
+		XTAL_VAL_(new,explicit) homotype(archetype       &&x_) noexcept : S_(xtd::qualify_cast<S_>(XTAL_MOV_(x_))) {}
 
 		XTAL_VAL_(new,explicit)
 		homotype(auto &&...xs)
