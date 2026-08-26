@@ -16,27 +16,15 @@ namespace xtal::bond
 template <template <class ...> class _t=std::tuple>
 struct  devise;
 
-namespace _detail
-{///////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////
 
-template <class T>
-concept is_included_q = complete_q<T> and un_q<T
-,	xtd::            real<void>
-,	xtd::            imag<void>
-,	std::            plus<void>
-,	std::           minus<void>
-,	std::         divides<void>
-,	std::      multiplies<void>
-,	xtd:: plus_multiplies<void>
->;
-template <class T>
-concept is_excluded_q = not is_included_q<T>;
-
-template <class ...Ts> concept included_q = (...and is_included_q<Ts>);
-template <class ...Ts> concept excluded_q = (...and is_excluded_q<Ts>);
+template <class    T > concept devise_includes_v =     complete_q<T> and not xtd::is_named_operation_v<T>;
+template <class    T > concept devise_excludes_v =     not devise_includes_v<T >;
+template <class ...Ts> concept devise_includes_q = (...and devise_includes_v<Ts>);
+template <class ...Ts> concept devise_excludes_q = (...and devise_excludes_v<Ts>);
 
 
-}///////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////
 
 template <template <class ...> class _t>
 struct devise
@@ -64,7 +52,7 @@ public:
 	struct	vaporized_<_, Us...   >
 	:			forwarded_<_, Us...   > {};
 
-	template <_detail::included_q T,   class ...Us>
+	template <devise_includes_q T,   class ...Us>
 	struct	vaporized_<T, Us...   >
 	:			vaporized_<   Us...   > {};
 
@@ -72,15 +60,15 @@ public:
 	template <class ...Us> using vaporized_t = typename vaporized_<Us..., _>::type;
 
 public:
-	template <class        T,  class ...Us>
+	template <class        T,      class ...Us>
 	struct	compacted_
 	:			compacted_<   Us..., T> {};
 
-	template <                 class ...Us>
+	template <                     class ...Us>
 	struct	compacted_<_, Us...   >
 	:			forwarded_<_, Us...   > {};
 
-	template <_detail::excluded_q T, class ...Us>
+	template <devise_excludes_q T, class ...Us>
 	struct	compacted_<T, Us...   >
 	:			compacted_<   Us...   > {};
 
@@ -88,35 +76,43 @@ public:
 	template <class ...Us> using compacted_t = typename compacted_<Us..., _>::type;
 
 public:
-	template <class T,                    class ...Us>
+	template <class T,             class ...Us>
 	struct	condensed_
 	:			condensed_<   Us..., T> {};
 
-	template <                            class ...Us>
+	template <                     class ...Us>
 	struct	condensed_<_, Us...   >
 	:			forwarded_<_, Us...   > {};
 
-	template <_detail::included_q T,          _detail::excluded_q ...Us>
+	template <devise_includes_q T, class ...Us>
+	struct	condensed_<T, std::in_place_t, Us...>
+	:			condensed_<T, xtd::remove_extent_t<T>, Us...> {};
+
+	template <                     devise_includes_q U, class ...Us>
+	struct	condensed_<std::in_place_t, U, Us...>
+	:			condensed_<xtd::remove_extent_t<U>, U, Us...> {};
+
+	template <devise_includes_q T, devise_excludes_q          ...Us>
 	requires xtd::unranked<T>
 	struct	condensed_<T, Us...   >
 	:			condensed_<   Us..., xtd::disqualify_t<T, T, 1>> {};
 
-	template <_detail::included_q T, _detail::included_q U, class ...Us>
+	template <devise_includes_q T, devise_includes_q U, class ...Us>
 	requires xtd::ranked_zero <T, U> and std::same_as<T, U>
 	struct	condensed_<T, U, Us...>
 	:			condensed_<xtd::disqualify_t<T, T, 2>, Us...> {};
 
-	template <_detail::included_q T, _detail::included_q U, class ...Us>
+	template <devise_includes_q T, devise_includes_q U, class ...Us>
 	requires xtd::ranked_equal<T, U> and std::same_as<xtd::subscript_t<T>, xtd::subscript_t<U>>
 	struct	condensed_<T, U, Us...>
 	:			condensed_<xtd::disqualify_t<T, xtd::subscript_t<T>, xtd::remove_extent_v<T, U>>, Us...> {};
 
-	template <_detail::included_q T, _detail::included_q U, class ...Us>
+	template <devise_includes_q T, devise_includes_q U, class ...Us>
 	requires xtd::ranked_above<T, U> and std::same_as<T, xtd::subscript_t<U>>
 	struct	condensed_<             T       , U, Us...>
 	:			condensed_<xtd::disqualify_t<T, T, 1>, U, Us...> {};
 
-	template <_detail::included_q T, _detail::included_q U, class ...Us>
+	template <devise_includes_q T, devise_includes_q U, class ...Us>
 	requires xtd::ranked_below<T, U> and std::same_as<xtd::subscript_t<T>, U>
 	struct	condensed_<T,              U       , Us...>
 	:			condensed_<T, xtd::disqualify_t<U, U, 1>, Us...> {};
@@ -141,6 +137,10 @@ public:
 	template <class ...Us> using collapsed_t = typename collapsed_<Us..., _>::type;
 
 };
+
+
+////////////////////////////////////////////////////////////////////////////////
+
 template <template <class ...> class Y_, class ...Us> XTAL_TYP_(let) devise_vaporized_s = typename devise<Y_        >::template     vaporized_t<Us...>;
 template <template <class ...> class Y_, class ...Us> XTAL_TYP_(let) devise_compacted_s = typename devise<Y_        >::template     compacted_t<Us...>;
 template <template <class ...> class Y_, class ...Us> XTAL_TYP_(let) devise_condensed_s = typename devise<Y_        >::template     condensed_t<Us...>;
@@ -157,8 +157,6 @@ template <                               class ...Us> XTAL_TYP_(ask) devise_cond
 template <                               class ...Us> XTAL_TYP_(ask) devise_condemned_p =          same_q<std::tuple<Us...>, devise_condemned_t<Us...>>;
 template <                               class ...Us> XTAL_TYP_(ask) devise_collapsed_p =          same_q<std::tuple<Us...>, devise_collapsed_t<Us...>>;
 
-
-////////////////////////////////////////////////////////////////////////////////
 
 ///////////////////////////////////////////////////////////////////////////////
 }/////////////////////////////////////////////////////////////////////////////

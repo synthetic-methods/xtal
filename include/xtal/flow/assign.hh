@@ -24,7 +24,7 @@ triggering re`flux` when matching messages are received.
 */
 template <class ..._s>	struct  assign;
 template <class ..._s>	using   assign_s = bond::compose_s<let_t< _s...>, assign<>>;
-template <class ..._s>	concept assign_q = bond::identify_tag_p<assign_s, _s...>;
+template <class ..._s>	concept assign_q = bond::tagged_is_p<assign_s, _s...>;
 template <           >	struct  assign<> : cell::header<bond::tag<assign_s>> {};
 
 

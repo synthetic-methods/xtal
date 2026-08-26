@@ -58,9 +58,9 @@ TAG_("tab")
 {
 	TRY_("task")
 	{
-		TRUE_(classify_tab_p<TagA, TypAB>);
-		TRUE_(classify_tab_p<TagB, TypAB>);
-		UNTRUE_(classify_tab_p<TagZ, TypAB>);
+		TRUE_(tabbed_as_p<TagA, TypAB>);
+		TRUE_(tabbed_as_p<TagB, TypAB>);
+		UNTRUE_(tabbed_as_p<TagZ, TypAB>);
 
 	}
 }

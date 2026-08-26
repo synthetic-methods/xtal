@@ -71,34 +71,34 @@ struct tab<K>
 ////////////////////////////////////////////////////////////////////////////////
 
 #ifndef XTAL_DOC
-template <class T, class ...Ks>  struct  tab_outer;
-template <class K, class ...Ts>  struct  tab_inner;
+template <class T, class ...Ks>  struct  tabbed_is;
+template <class K, class ...Ts>  struct  tabbed_as;
+template <class K             >  struct  tabbed_by                  {using type = metaconstant_t<K>      ;};
+template <class U, auto  N    >  struct  tabbed_by<        U   [N]> {using type = metaconstant_t<U>   [N];};
+template <class U, auto  N    >  struct  tabbed_by<        U(&)[N]> {using type = metaconstant_t<U>(&)[N];};
+template <         auto  N    >  struct  tabbed_by<null_type   [N]> {using type =         null_type   [N];};
+template <         auto  N    >  struct  tabbed_by<null_type(&)[N]> {using type =         null_type(&)[N];};
+template <class K             >  using   tabbed_by_t = typename tabbed_by<K>::type;
 #endif
-template <class T, class ...Ks>	concept identify_tab_q = tab_outer<based_t<T >,                based_t<Ks> ...>{}() ;///< Matches `T` with     consecutive `Ks...` in sequence.
-template <class T, class ...Ks>	concept classify_tab_q = tab_outer<based_t<T >, metaconstant_t<based_t<Ks>>...>{}() ;///< Matches `T` with non-consecutive `Ks...` in sequence.
-
-template <class K, class ...Ts>	concept identify_tab_p = (...and identify_tab_q<Ts, K>);///< Matches all `Ts...` with     consecutive `K`.
-template <class K, class ...Ts>	concept classify_tab_p = (...and classify_tab_q<Ts, K>);///< Matches all `Ts...` with non-consecutive `K`.
-
-template <class T, class ...Ks>	concept identify_fixed_tab_q =  fixed_shaped_q<T    > and                              identify_tab_q<T , Ks...>  ;///< Matches `fixed_shaped_q` and `array_shaped_q|identify_tab_q`.
-template <class T, class ...Ks>	concept classify_fixed_tab_q =  fixed_shaped_q<T    > and                              classify_tab_q<T , Ks...>  ;///< Matches `fixed_shaped_q` and `array_shaped_q|classify_tab_q`.
-template <class K, class ...Ts>	concept identify_fixed_tab_p = (fixed_shaped_q<Ts...> and...and (array_shaped_q<Ts> or identify_tab_q<Ts, K    >));///< Matches `fixed_shaped_q` and `array_shaped_q|identify_tab_p`.
-template <class K, class ...Ts>	concept classify_fixed_tab_p = (fixed_shaped_q<Ts...> and...and (array_shaped_q<Ts> or classify_tab_q<Ts, K    >));///< Matches `fixed_shaped_q` and `array_shaped_q|classify_tab_p`.
+template <class T, class ...Ks>	concept tabbed_is_q = tabbed_is<based_t<T >,             based_t<Ks> ...>{}() ;///< Matches `T` with     consecutive `Ks...` in sequence.
+template <class T, class ...Ks>	concept tabbed_as_q = tabbed_is<based_t<T >, tabbed_by_t<based_t<Ks>>...>{}() ;///< Matches `T` with non-consecutive `Ks...` in sequence.
+template <class K, class ...Ts>	concept tabbed_is_p = (...and tabbed_is_q<Ts, K>);///< Matches all `Ts...` with     consecutive `K`.
+template <class K, class ...Ts>	concept tabbed_as_p = (...and tabbed_as_q<Ts, K>);///< Matches all `Ts...` with non-consecutive `K`.
 #ifndef XTAL_DOC
-template <class T,                    class ...Ks>                                                  struct tab_outer                     : std:: false_type {using type = void;};
-template <class T,                same_q<T> ...Ks> requires same_q<T, Ks...>                        struct tab_outer<T,           Ks...> : std::  true_type {using type =    T;};
-template <class T,    antecedent_q I, class ...Ks>                                                  struct tab_outer<T,       I , Ks...> : tab_outer<        T ,               Ks...> {};
-template <class T,   intercedent_q I, class ...Ks>                                                  struct tab_outer<T,       I , Ks...> : tab_outer<tab_s<T>, precedent_s<I>, Ks...> {};
-template <tab_q T,  metaconstant_q K, class ...Ks> requires different_q<tab_t<T>, typename K::type> struct tab_outer<T,       K , Ks...> : tab_outer<tab_s<T>,             K,  Ks...> {};
-template <tab_q T,  metaconstant_q K, class ...Ks> requires      same_q<tab_t<T>, typename K::type> struct tab_outer<T,       K , Ks...> : tab_outer<tab_s<T>,                 Ks...> {};
-template <tab_q T,           different_q<T> ...Ks>                                                  struct tab_outer<T, tab_t<T>, Ks...> : tab_outer<tab_s<T>,                 Ks...> {};
-
-template <class K,                    class ...Ts>                                                  struct tab_inner              : std:: false_type {using type = void;};
-template <class K,  classify_tab_q<K> T, class ...Ts>                                                  struct tab_inner<K, T, Ts...> : std::  true_type {using type = T   ;};
-template <class K,           class T, class ...Ts>                                                  struct tab_inner<K, T, Ts...> : tab_inner<K, Ts...> {};
+template <class T,                   class ...Ks>                                                  struct tabbed_is                            : std:: false_type {using type = void;};
+template <class T,               same_q<T> ...Ks> requires same_q<T, Ks...>                        struct tabbed_is<T,                  Ks...> : std::  true_type {using type =    T;};
+template <class T,   antecedent_q I, class ...Ks>                                                  struct tabbed_is<T,         I      , Ks...> : tabbed_is<      T ,                 Ks...> {};
+template <class T,  intercedent_q I, class ...Ks>                                                  struct tabbed_is<T,         I      , Ks...> : tabbed_is<tab_s<T>, precedent_s<I>, Ks...> {};
+template <tab_q T, metaconstant_q K, class ...Ks> requires different_q<tab_t<T>, typename K::type> struct tabbed_is<T,         K      , Ks...> : tabbed_is<tab_s<T>,             K,  Ks...> {};
+template <tab_q T, metaconstant_q K, class ...Ks> requires      same_q<tab_t<T>, typename K::type> struct tabbed_is<T,         K      , Ks...> : tabbed_is<tab_s<T>,                 Ks...> {};
+template <tab_q T,          different_q<T> ...Ks>                                                  struct tabbed_is<T,   tab_t<T>     , Ks...> : tabbed_is<tab_s<T>,                 Ks...> {};
+template <class T, class U, auto  N, class ...Ks> requires in_v<N, fixed<T>::extent()>             struct tabbed_is<T,         U   [N], Ks...> : tabbed_is<      T , U,              Ks...> {};
+template <class T, class U, auto  N, class ...Ks> requires in_v<N, fixed<T>::extent()>             struct tabbed_is<T,         U(&)[N], Ks...> : tabbed_is<      T , U,              Ks...> {};
+template <class T,          auto  N, class ...Ks> requires in_v<N, fixed<T>::extent()>             struct tabbed_is<T, null_type   [N], Ks...> : tabbed_is<      T ,                 Ks...> {};
+template <class T,          auto  N, class ...Ks> requires in_v<N, fixed<T>::extent()>             struct tabbed_is<T, null_type(&)[N], Ks...> : tabbed_is<      T ,                 Ks...> {};
 #endif
-template <class T,                    class ...Ks> using  tab_outer_t = typename tab_outer<T, Ks...>::type;///< Provides the type at the given path.
-template <class K,                    class ...Ts> using  tab_inner_t = typename tab_inner<K, Ts...>::type;///< Provides the type at the given path fragment.
+template <class T,                   class ...Ks> using  tabbed_is_t = typename tabbed_is<T, Ks...>::type;///< Provides the type at the given path.
+template <class K,                   class ...Ts> using  tabbed_as_t = typename tabbed_as<K, Ts...>::type;///< Provides the type at the given path fragment.
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -118,7 +118,9 @@ template <tab_q T, class  U, class ..._s>	struct  tab_precedence<T, U, _s...> : 
 template <                   class ..._s>	concept tab_compatible_q =  same_q<_s...> or tab_compatible<based_t<_s>...>{}();///<\brief Determines whether `_s...` share the all tabs.
 template <                   class ..._s>	concept tab_comparable_q =                   tab_comparable<based_t<_s>...>{}();///<\brief Determines whether `_s...` share the top-most tab.
 template <                   class ..._s>	concept tab_precedence_p =                   tab_precedence<based_t<_s>...>{}();///<\brief Determines whether `_s...` is in decreasing tab-order.
+template <class T,           class ..._s>	concept tab_precedence_q =                   tab_precedence_p      <_s..., T>;
 template <class T,           class ..._s>	concept tab_preference_p =                   requires {requires tab_precedence_p<tab_s<T>, _s...>;};///<\brief Determines whether `_s...` is in strictly-decreasing tab-order.
+template <class T,           class ..._s>	concept tab_preference_q =                   requires {requires tab_precedence_p<_s..., tab_s<T>>;};
 
 
 ///////////////////////////////////////////////////////////////////////////////

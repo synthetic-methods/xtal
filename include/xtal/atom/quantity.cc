@@ -27,6 +27,12 @@ TAG_("atom", "quantity")
 	using A3 = quantity_t<A0[3], xtd::plus            <>>;
 	using A4 = quantity_t<A0[4], xtd::plus            <>>;
 
+	static_assert(tabbed_as_q<A4, xtd::plus<>>);
+	static_assert(tabbed_as_q<A4, null_type[4]>);
+	static_assert(tabbed_as_q<A4, xtd::plus<>[4]>);
+	static_assert(tabbed_is_q<A4, bond::tag<quantity_t>>);
+	static_assert(not tabbed_as_q<A4, xtd::multiplies<>[4]>);
+
 	using M0 = int;
 	using M1 = quantity_t<M0[1], xtd::     multiplies <>>;
 	using M2 = quantity_t<M0[2], xtd::     multiplies <>>;

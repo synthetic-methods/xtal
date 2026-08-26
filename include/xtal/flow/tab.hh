@@ -14,15 +14,11 @@ namespace xtal::flow
 \brief
 Duplicates the `concept`s from `bond::tab`.
 */
-template <class T, class ...Ks> concept       identify_tab_q = bond::       identify_tab_q<T, Ks...>;
-template <class T, class ...Ks> concept identify_fixed_tab_q = bond:: identify_fixed_tab_q<T, Ks...>;
-template <class T, class ...Ks> concept       classify_tab_q = bond::       classify_tab_q<T, Ks...>;
-template <class T, class ...Ks> concept classify_fixed_tab_q = bond:: classify_fixed_tab_q<T, Ks...>;
+template <class T, class ...Ks> concept tabbed_is_q = bond::tabbed_is_q<T, Ks...>;
+template <class T, class ...Ks> concept tabbed_as_q = bond::tabbed_as_q<T, Ks...>;
 
-template <class K, class ...Ts> concept       identify_tab_p = bond::       identify_tab_p<K, Ts...>;
-template <class K, class ...Ts> concept identify_fixed_tab_p = bond:: identify_fixed_tab_p<K, Ts...>;
-template <class K, class ...Ts> concept       classify_tab_p = bond::       classify_tab_p<K, Ts...>;
-template <class K, class ...Ts> concept classify_fixed_tab_p = bond:: classify_fixed_tab_p<K, Ts...>;
+template <class K, class ...Ts> concept tabbed_is_p = bond::tabbed_is_p<K, Ts...>;
+template <class K, class ...Ts> concept tabbed_as_p = bond::tabbed_as_p<K, Ts...>;
 
 
 //////////////////////////////////////////////////////////////////////////////////

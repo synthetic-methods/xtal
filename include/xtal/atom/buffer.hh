@@ -13,7 +13,7 @@ namespace xtal::atom
 
 template <class ..._s>	XTAL_TYP_(new)	buffer;
 template <class ..._s>	XTAL_TYP_(let)	buffer_t = typename buffer<_s...>::type;
-template <class ...Ts>	XTAL_TYP_(ask)	buffer_q = bond::classify_tag_p<buffer_t, Ts...>;
+template <class ...Ts>	XTAL_TYP_(ask)	buffer_q = bond::tagged_as_p<buffer_t, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////

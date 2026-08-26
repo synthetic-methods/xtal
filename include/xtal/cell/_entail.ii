@@ -28,10 +28,10 @@ but can be used to further specialize a given decorator.
 template <            typename ...As> struct   any   : bond::compose<_retail::any<As...>, bond::tag<any>> {};
 template <class    S, typename ...As> using    any_s = bond::compose_s<        S, any<As...>>;///<\brief Produces a subtype of `S` labelled with `any<As...>`.
 template <            typename ...As> using    any_t = bond::compose_s<unit_type, any<As...>>;///<\brief Produces a    type        labelled with `any<As...>`.
-template <class    T, typename ...As> concept  any_p = bond::classify_tag_p<any, T> and complete_q<typename T::template self_s<As...>>;
+template <class    T, typename ...As> concept  any_p = bond::tagged_as_p<any, T> and complete_q<typename T::template self_s<As...>>;
 ///<\brief Determines whether `T` has been labelled with `any<As>...`.
 
-template <class ...Ts               > concept  any_q = bond::classify_tag_p<any, Ts...>;
+template <class ...Ts               > concept  any_q = bond::tagged_as_p<any, Ts...>;
 ///<\brief Determines whether `Ts...` have been labelled with `any<>`.
 
 

@@ -20,7 +20,7 @@ most of the work is done via `processor::defer`.
 */
 template <typename ..._s> struct   link;
 template <typename ..._s> using    link_t = confined_t<link<_s...>>;
-template <typename ..._s> concept  link_q = bond::classify_tag_p<link, _s...>;
+template <typename ..._s> concept  link_q = bond::tagged_as_p<link, _s...>;
 
 
 namespace _detail

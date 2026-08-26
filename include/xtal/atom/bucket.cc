@@ -85,17 +85,17 @@ TAG_("bucket")
 		static_assert(2 == C2::size());
 		static_assert(2 == B2::size());
 
-		static_assert(bond::classify_tab_p<union _PLUS, D2>);
-		static_assert(bond::classify_tab_p<std::plus<>, C2>);
-		static_assert(bond::classify_tab_p<std::plus<>, B2>);
+		static_assert(bond::tabbed_as_p<union _PLUS, D2>);
+		static_assert(bond::tabbed_as_p<std::plus<>, C2>);
+		static_assert(bond::tabbed_as_p<std::plus<>, B2>);
 
-		static_assert(bond::identify_tab_p<union _PLUS, D2>);
-		static_assert(bond::identify_tab_p<std::plus<>, C2>);
-		static_assert(bond::identify_tab_p<std::plus<>, B2>);
+		static_assert(bond::tabbed_is_p<union _PLUS, D2>);
+		static_assert(bond::tabbed_is_p<std::plus<>, C2>);
+		static_assert(bond::tabbed_is_p<std::plus<>, B2>);
 
-		static_assert(bond::identify_tab_q<D2, union _PLUS, tag<bucket_t>>);
-		static_assert(bond::identify_tab_q<C2, std::plus<>, tag<bucket_t>>);
-		static_assert(bond::identify_tab_q<B2, std::plus<>, tag<bucket_t>>);
+		static_assert(bond::tabbed_is_q<D2, union _PLUS, tag<bucket_t>>);
+		static_assert(bond::tabbed_is_q<C2, std::plus<>, tag<bucket_t>>);
+		static_assert(bond::tabbed_is_q<B2, std::plus<>, tag<bucket_t>>);
 
 		static_assert(different_q<W2, D2>);
 		static_assert(different_q<W2, C2>);

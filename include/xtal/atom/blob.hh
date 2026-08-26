@@ -25,7 +25,7 @@ auto &y = get<1>(glob);
 */
 template <class ...As>	XTAL_TYP_(new)	blob;
 template <class ...As>	XTAL_TYP_(let)	blob_t = typename blob<As...>::type;
-template <class ...Ts>	XTAL_TYP_(ask)	blob_q = bond::classify_tag_p<blob, Ts...>;
+template <class ...Ts>	XTAL_TYP_(ask)	blob_q = bond::tagged_as_p<blob, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////

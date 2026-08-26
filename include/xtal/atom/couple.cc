@@ -11,10 +11,8 @@ namespace xtal::atom::_test
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-static_assert(bond::classify_tag_p<couple_t, couple_t<int[2]>>);
-static_assert(bond::classify_fixed_tag_p<couple_t, couple_t<int[2]>>);
-static_assert(bond::classify_fixed_tag_p<couple_t, couple_t<int[2]>, int[2]>);
-static_assert(couple_q<couple_t<int[2]>, int[2]>);
+static_assert(bond::tagged_as_p<couple_t, couple_t<int[2]>>);
+static_assert(couple_q<couple_t<int[2]>, null_type[2]>);
 
 static_assert(complete_q<couple_t<float, double>>);
 

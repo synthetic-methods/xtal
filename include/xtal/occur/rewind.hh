@@ -13,7 +13,7 @@ namespace xtal::occur
 
 template <class ..._s> struct   rewind;
 template <class ..._s> using    rewind_t =        confined_t<rewind< _s...>>;
-template <class ..._s> concept  rewind_q = bond::classify_tag_p<rewind, _s...> ;
+template <class ..._s> concept  rewind_q = bond::tagged_as_p<rewind, _s...> ;
 
 
 //////////////////////////////////////////////////////////////////////////////////

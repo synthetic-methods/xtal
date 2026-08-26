@@ -14,7 +14,7 @@ namespace xtal::atom
 
 template <class ..._s>	XTAL_TYP_(new)	funnel;
 template <class ..._s>	XTAL_TYP_(let)	funnel_t = typename funnel<_s...>::type;
-template <class ...Ts>	XTAL_TYP_(ask)	funnel_q = bond::classify_tag_p<funnel_t, Ts...>;
+template <class ...Ts>	XTAL_TYP_(ask)	funnel_q = bond::tagged_as_p<funnel_t, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -37,7 +37,7 @@ template <class=counter_t<>>
 struct  cursor;
 
 template <class ...Ts>
-concept cursor_q = bond::classify_tag_p<cursor, Ts...> ;
+concept cursor_q = bond::tagged_as_p<cursor, Ts...> ;
 
 
 ////////////////////////////////////////////////////////////////////////////////

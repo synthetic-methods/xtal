@@ -16,7 +16,7 @@ Provides local arena-like storage via `stash()` using `atom::blob`.
 */
 template <typename ...Ts> struct   stashed;
 template <typename ...Ts> using    stashed_t = confined_t<stashed<Ts...>>;
-template <typename ..._s> concept  stashed_q = bond::classify_tag_p<stashed, _s...>;
+template <typename ..._s> concept  stashed_q = bond::tagged_as_p<stashed, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////

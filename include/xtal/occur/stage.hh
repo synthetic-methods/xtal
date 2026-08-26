@@ -21,7 +21,7 @@ Responds to `fuse<+1>` by interrogating the internal state without modification.
 */
 template <class ..._s> XTAL_TYP_(new) stage;
 template <class ..._s> XTAL_TYP_(let) stage_t =        confined_t<stage< _s...>>;
-template <class ..._s> XTAL_TYP_(ask) stage_q = bond::identify_tag_p<stage, _s...> ;
+template <class ..._s> XTAL_TYP_(ask) stage_q = bond::tagged_is_p<stage, _s...> ;
 
 
 ////////////////////////////////////////////////////////////////////////////////

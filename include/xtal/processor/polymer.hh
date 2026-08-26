@@ -24,8 +24,8 @@ The default implementation uses `lower_bound` to this effect.
 */
 template <typename ...As>	struct  polymer;
 template <typename ...As>	using   polymer_t      =        confined_t<polymer< As...>>;///<\ingroup XTAL_processor_polymer
-template <typename ...Qs>	concept polymer_head_q = bond::identify_tag_p<polymer, Qs... >;///<\ingroup XTAL_processor_polymer
-template <typename ...Qs>	concept polymer_body_q = bond::classify_tag_p<polymer, Qs... >;///<\ingroup XTAL_processor_polymer
+template <typename ...Qs>	concept polymer_head_q = bond::tagged_is_p<polymer, Qs... >;///<\ingroup XTAL_processor_polymer
+template <typename ...Qs>	concept polymer_body_q = bond::tagged_as_p<polymer, Qs... >;///<\ingroup XTAL_processor_polymer
 
 
 ////////////////////////////////////////////////////////////////////////////////

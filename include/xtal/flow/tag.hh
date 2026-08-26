@@ -14,15 +14,11 @@ namespace xtal::flow
 \brief
 Duplicates the `concept`s from `bond::tag`.
 */
-template <class T, template <class ...> class ...Ks_> concept       identify_tag_q = bond::       identify_tag_q<T, Ks_...>;
-template <class T, template <class ...> class ...Ks_> concept identify_fixed_tag_q = bond:: identify_fixed_tag_q<T, Ks_...>;
-template <class T, template <class ...> class ...Ks_> concept       classify_tag_q = bond::       classify_tag_q<T, Ks_...>;
-template <class T, template <class ...> class ...Ks_> concept classify_fixed_tag_q = bond:: classify_fixed_tag_q<T, Ks_...>;
+template <class T, template <class ...> class ...Ks_> concept tagged_is_q = bond::tagged_is_q<T, Ks_...>;
+template <class T, template <class ...> class ...Ks_> concept tagged_as_q = bond::tagged_as_q<T, Ks_...>;
 
-template <template <class ...> class K_, class ...Ts> concept       identify_tag_p = bond::       identify_tag_p<K_, Ts...>;
-template <template <class ...> class K_, class ...Ts> concept identify_fixed_tag_p = bond:: identify_fixed_tag_p<K_, Ts...>;
-template <template <class ...> class K_, class ...Ts> concept       classify_tag_p = bond::       classify_tag_p<K_, Ts...>;
-template <template <class ...> class K_, class ...Ts> concept classify_fixed_tag_p = bond:: classify_fixed_tag_p<K_, Ts...>;
+template <template <class ...> class K_, class ...Ts> concept tagged_is_p = bond::tagged_is_p<K_, Ts...>;
+template <template <class ...> class K_, class ...Ts> concept tagged_as_p = bond::tagged_as_p<K_, Ts...>;
 
 
 //////////////////////////////////////////////////////////////////////////////////

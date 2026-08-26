@@ -15,7 +15,7 @@ namespace xtal::scheme
 */
 template <typename ..._s> struct   spooled;
 template <typename ..._s> using    spooled_t = confined_t<spooled<_s...>>;
-template <typename ..._s> concept  spooled_q = bond::classify_tag_p<spooled, _s...>;
+template <typename ..._s> concept  spooled_q = bond::tagged_as_p<spooled, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -15,11 +15,13 @@ namespace xtal::atom
 \note    Abstract `quantity`.
 */
 
-template <class ...Us>	XTAL_TYP_(new)	quantify;
-template <class ...Us>	XTAL_TYP_(let)	quantify_t = typename quantify<Us...>::type;
-template <class ...Us>	XTAL_TYP_(ask)	quantify_q = bond::classify_fixed_tag_p<quantify_t, Us...>;
+template <class          ...Us>	XTAL_TYP_(new)	quantify;
+template <class          ...Us>	XTAL_TYP_(let)	quantify_t = typename quantify<Us...>::type;
+template <class T, class ...Ks>	XTAL_TYP_(ask) quantify_q = bond::tagged_as_p<quantify_t, T    > and bond::tabbed_as_q<T, Ks...>;
+template <class K, class ...Ts>	XTAL_TYP_(ask) quantify_p = bond::tagged_as_p<quantify_t, Ts...> and bond::tabbed_as_p<K, Ts...>;
 
-XTAL_VAL_(let) quantify_f = [] XTAL_1FN_(call) (_detail::factory<quantify_t>::make);
+XTAL_VAL_(let) quantify_f = []
+XTAL_1FN_(call) (_detail::factory<quantify_t>::make);
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -30,6 +32,9 @@ template <class U, auto  N, auto  ...Ns> struct   quantify<U(&)[N][Ns]...> : qua
 
 ////////////////////////////////////////////////////////////////////////////////
 
+template <class ...Us> requires un_v<bond::devise_condensed_p<          Us...>>
+struct quantify<Us...> :             bond::devise_condensed_s<quantify, Us...>
+{};
 template <class ...Us>
 struct quantify
 {
@@ -323,9 +328,6 @@ struct quantify
 	using type = bond::derive_t<homotype>;
 
 };
-template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct quantify<Us ...> : bond::devise_condensed_s<quantify, Us...>
-{};
 
 
 ////////////////////////////////////////////////////////////////////////////////

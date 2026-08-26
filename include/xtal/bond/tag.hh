@@ -49,15 +49,11 @@ struct tagged
 };
 
 
-template <class T, template <class ...> class ...Ks_> concept       identify_tag_q =      identify_tab_q<T, tag<Ks_>...>;
-template <class T, template <class ...> class ...Ks_> concept identify_fixed_tag_q = identify_fixed_tab_q<T, tag<Ks_>...>;
-template <class T, template <class ...> class ...Ks_> concept       classify_tag_q =      classify_tab_q<T, tag<Ks_>...>;
-template <class T, template <class ...> class ...Ks_> concept classify_fixed_tag_q = classify_fixed_tab_q<T, tag<Ks_>...>;
+template <class T, template <class ...> class ...Ks_> concept       tagged_is_q =      tabbed_is_q<T, tag<Ks_>...>;
+template <class T, template <class ...> class ...Ks_> concept       tagged_as_q =      tabbed_as_q<T, tag<Ks_>...>;
 
-template <template <class ...> class K_, class ...Ts> concept       identify_tag_p =      identify_tab_p<tag<K_>, Ts...>;
-template <template <class ...> class K_, class ...Ts> concept identify_fixed_tag_p = identify_fixed_tab_p<tag<K_>, Ts...>;
-template <template <class ...> class K_, class ...Ts> concept       classify_tag_p =      classify_tab_p<tag<K_>, Ts...>;
-template <template <class ...> class K_, class ...Ts> concept classify_fixed_tag_p = classify_fixed_tab_p<tag<K_>, Ts...>;
+template <template <class ...> class K_, class ...Ts> concept       tagged_is_p =      tabbed_is_p<tag<K_>, Ts...>;
+template <template <class ...> class K_, class ...Ts> concept       tagged_as_p =      tabbed_as_p<tag<K_>, Ts...>;
 
 
 ///////////////////////////////////////////////////////////////////////////////

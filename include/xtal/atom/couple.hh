@@ -12,40 +12,22 @@ namespace xtal::atom
 /////////////////////////////////////////////////////////////////////////////////
 /*!
 \brief
-Extends `quantity_multiplies` with the scalar sum/product,
+Extends `quantity<std::multiplies<>>` with the scalar sum/product,
 providing even/odd-reflection iff `size() == 2`.
 */
-template <class ...Us>	XTAL_TYP_(new)	couple;
-template <class ...Us>	XTAL_TYP_(let)	couple_t = typename couple<Us...>::type; ///<\brief  Type-factory for `couple`.
-template <class ...Ts>	XTAL_TYP_(ask)	couple_q = bond::classify_fixed_tag_p<couple_t, Ts...>;
+template <         class ...Us>	XTAL_TYP_(new)	couple;
+template <         class ...Us>	XTAL_TYP_(let)	couple_t = typename couple<Us...>::type; ///<\brief  Type-factory for `couple`.
+template <class T, class ...Ks>	XTAL_TYP_(ask) couple_q = bond::tagged_as_p<couple_t, T    > and bond::tabbed_as_q<T, Ks...>;
+template <class K, class ...Ts>	XTAL_TYP_(ask) couple_p = bond::tagged_as_p<couple_t, Ts...> and bond::tabbed_as_p<K, Ts...>;
 
-///\brief Factory for `couple`.
-XTAL_VAL_(return,inline,let)
-couple_f(auto &&...oo)
-noexcept -> decltype(auto)
-{
-	return _detail::factory<couple_t>::make(XTAL_REF_(oo)...);
-}
-XTAL_VAL_(return,inline,let)
-couple_f(decltype(std::in_place), auto &&o)
-noexcept -> decltype(auto)
-{
-	using O = objective_t<XTAL_ALL_(o)>;
-	return couple_t<O[2]>{std::in_place, XTAL_REF_(o)};
-}
-XTAL_VAL_(return,inline,let)
-couple_f(auto &&o, decltype(std::in_place))
-noexcept -> decltype(auto)
-{
-	using O = objective_t<XTAL_ALL_(o)>;
-	return couple_t<O[2]>{XTAL_REF_(o), std::in_place};
-}
+XTAL_VAL_(let) couple_f = []
+XTAL_1FN_(call) (_detail::factory<couple_t>::make);
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct couple<Us ...> : bond::devise_condensed_s<couple, Us...>
+template <class ...Us> requires un_v<bond::devise_condensed_p<        Us...>>
+struct couple<Us...> :               bond::devise_condensed_s<couple, Us...>
 {};
 template <class ...Us> requires in_v<bond::devise_condensed_p<Us...>> and un_q<xtd::multiplies<>, Us...>
 struct couple<Us...> : couple<Us..., xtd::multiplies<>>

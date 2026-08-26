@@ -15,7 +15,7 @@ Provides `bias()` determined from the constant provided within `As...`.
 */
 template <typename ..._s> struct   biased;
 template <typename ..._s> using    biased_t = confined_t<biased<_s...>>;
-template <typename ..._s> concept  biased_q = bond::classify_tag_p<biased, _s...>;
+template <typename ..._s> concept  biased_q = bond::tagged_as_p<biased, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -24,7 +24,7 @@ Supports expression-templates by way of `operator() (unsigned)`.
 template <class ...Us>	struct  bucket;
 template <class ...Us>	using   bucket_t = typename bucket<Us...>::type;
 
-template <class ...Ts>	concept bucket_q          = bond::classify_tag_p<bucket_t, Ts...>;
+template <class ...Ts>	concept bucket_q          = bond::tagged_as_p<bucket_t, Ts...>;
 template <class ...Ts>	concept bucket_revalued_q = (...and different_q<decltype(Ts::revalue_f), std::identity>);
 #ifndef XTAL_DOC
 template <class U, auto  N, auto ...Ns> struct   bucket<U   [N][Ns]...> : bucket<bucket_t<U[Ns]...>   [N]> {};
@@ -249,6 +249,9 @@ If `different_q<Us...`, the member-`type` is `std::derived_from<std::tuple<Us...
 Otherwise, the member-`type` derives from `std::span` or `std::array`,
 depending respectively on whether the supplied signature is referenced or unreferenced.
 */
+template <class ...Us> requires un_v<bond::devise_condensed_p<        Us...>>
+struct bucket<Us...> :               bond::devise_condensed_s<bucket, Us...>
+{};
 template <class ...Us>
 struct bucket
 {
@@ -600,9 +603,6 @@ public:
 	using type = bond::derive_t<homotype>;
 
 };
-template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct bucket<Us ...> : bond::devise_condensed_s<bucket, Us...>
-{};
 
 
 ////////////////////////////////////////////////////////////////////////////////

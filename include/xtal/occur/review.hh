@@ -13,7 +13,7 @@ namespace xtal::occur
 
 template <class ..._s> struct   review;
 template <class ..._s> using    review_t = confined_t<review<_s...>, bond::tag<review>>;
-template <class ..._s> concept  review_q = bond::classify_tag_p<review, _s...>;
+template <class ..._s> concept  review_q = bond::tagged_as_p<review, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////

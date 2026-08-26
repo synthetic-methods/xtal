@@ -16,14 +16,14 @@ Extends `quantity` with component-wise addition and differential succession.
 */
 template <         class ...Us>	XTAL_TYP_(new) differential;
 template <         class ...Us>	XTAL_TYP_(let) differential_t = typename differential<Us...>::type;
-template <class T, class ...Ks>	XTAL_TYP_(ask) differential_q = bond::classify_fixed_tag_p<differential_t, T    > and bond::classify_tab_q<T, Ks...>;
-template <class K, class ...Ts>	XTAL_TYP_(ask) differential_p = bond::classify_fixed_tag_p<differential_t, Ts...> and bond::classify_tab_p<K, Ts...>;
+template <class T, class ...Ks>	XTAL_TYP_(ask) differential_q = bond::tagged_as_p<differential_t, T    > and bond::tabbed_as_q<T, Ks...>;
+template <class K, class ...Ts>	XTAL_TYP_(ask) differential_p = bond::tagged_as_p<differential_t, Ts...> and bond::tabbed_as_p<K, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <class ...Us> requires un_v<bond::devise_condensed_p<Us...>>
-struct differential<Us ...> : bond::devise_condensed_s<differential, Us...>
+template <class ...Us> requires un_v<bond::devise_condensed_p<              Us...>>
+struct differential<Us...> :         bond::devise_condensed_s<differential, Us...>
 {};
 template <class ...Us>
 struct differential
@@ -113,54 +113,62 @@ template <class ...Us> requires bond::devise_condensed_p<Us...>
 and in_q<xtd::plus            <>, Us...>
 and in_q<xtd::     multiplies <>, Us...>
 and un_q<xtd::plus_multiplies <>, Us...>
-struct differential<Us...> : differential<Us...,        xtd::plus_multiplies<>>
+struct 	differential<Us...>
+:	    	differential<Us...,
+				        xtd::plus_multiplies<>>
 {};
 template <class ...Us> requires bond::devise_condensed_p<Us...>
 and un_q<xtd::plus            <>, Us...>
 and un_q<xtd::     multiplies <>, Us...>
 and in_q<xtd::plus_multiplies <>, Us...>
-struct differential<Us...> : differential<Us..., xtd::plus<>, xtd::multiplies<>>
+struct	differential<Us...>
+:			differential<Us...,
+				xtd::plus<>, xtd::multiplies<>>
 {};
 template <class ...Us> requires bond::devise_condensed_p<Us...>
 and in_q<xtd::plus            <>, Us...>
 and un_q<xtd::     multiplies <>, Us...>
 and in_q<xtd::plus_multiplies <>, Us...>
-struct differential<Us...> : differential<Us...,              xtd::multiplies<>>
+struct	differential<Us...>
+:			differential<Us...,
+				             xtd::multiplies<>>
 {};
 template <class ...Us> requires bond::devise_condensed_p<Us...>
 and un_q<xtd::plus            <>, Us...>
 and in_q<xtd::     multiplies <>, Us...>
 and in_q<xtd::plus_multiplies <>, Us...>
-struct differential<Us...> : differential<Us..., xtd::plus<>                   >
+struct	differential<Us...>
+:			differential<Us...,
+				xtd::plus<>>
 {};
 /***/
 /**/
 template <class ...Us> requires bond::devise_condensed_p<Us...>
-and un_q<                                   xtd::plus            <>,            Us ...>
-and un_q<                                   xtd::     multiplies <>,            Us ...>
-and un_q<                                   xtd::plus_multiplies <>,            Us ...>
-and in_v<bond::classify_tab_p<              xtd::plus            <>, unstruct_t<Us>...>>
-and in_v<bond::classify_tab_p<              xtd::     multiplies <>, unstruct_t<Us>...>>
-or  in_v<bond::classify_tab_p<              xtd::plus_multiplies <>, unstruct_t<Us>...>>
-struct   differential<Us...> : differential<Us ..., xtd::plus_multiplies <>>
+and                  (...and un_v<xtd::named_operation<Us>>)
+and in_v<bond::tabbed_as_p<                  xtd::plus           <>, unstruct_t<Us>...>>
+and in_v<bond::tabbed_as_p<                  xtd::     multiplies<>, unstruct_t<Us>...>>
+or  in_v<bond::tabbed_as_p<                  xtd::plus_multiplies<>, unstruct_t<Us>...>>
+struct 	differential<Us...>
+:	    	differential<Us...,
+				        xtd::plus_multiplies<>>
 {};
 template <class ...Us> requires bond::devise_condensed_p<Us...>
-and un_q<                                   xtd::plus            <>,            Us ...>
-and un_q<                                   xtd::     multiplies <>,            Us ...>
-and un_q<                                   xtd::plus_multiplies <>,            Us ...>
-and un_v<bond::classify_tab_p<              xtd::plus            <>, unstruct_t<Us>...>>
-and in_v<bond::classify_tab_p<              xtd::     multiplies <>, unstruct_t<Us>...>>
-and un_v<bond::classify_tab_p<              xtd::plus_multiplies <>, unstruct_t<Us>...>>
-struct   differential<Us...> : differential<Us ..., xtd::     multiplies <>>
+and                  (...and un_v<xtd::named_operation<Us>>)
+and un_v<bond::tabbed_as_p<                  xtd::plus           <>, unstruct_t<Us>...>>
+and in_v<bond::tabbed_as_p<                  xtd::     multiplies<>, unstruct_t<Us>...>>
+and un_v<bond::tabbed_as_p<                  xtd::plus_multiplies<>, unstruct_t<Us>...>>
+struct	differential<Us...>
+:			differential<Us...,
+				             xtd::multiplies<>>
 {};
 template <class ...Us> requires bond::devise_condensed_p<Us...>
-and un_q<                                   xtd::plus            <>,            Us ...>
-and un_q<                                   xtd::     multiplies <>,            Us ...>
-and un_q<                                   xtd::plus_multiplies <>,            Us ...>
-and in_v<bond::classify_tab_p<              xtd::plus            <>, unstruct_t<Us>...>>
-and un_v<bond::classify_tab_p<              xtd::     multiplies <>, unstruct_t<Us>...>>
-and un_v<bond::classify_tab_p<              xtd::plus_multiplies <>, unstruct_t<Us>...>>
-struct   differential<Us...> : differential<Us ..., xtd::plus            <>>
+and                  (...and un_v<xtd::named_operation<Us>>)
+and in_v<bond::tabbed_as_p<                  xtd::plus           <>, unstruct_t<Us>...>>
+and un_v<bond::tabbed_as_p<                  xtd::     multiplies<>, unstruct_t<Us>...>>
+and un_v<bond::tabbed_as_p<                  xtd::plus_multiplies<>, unstruct_t<Us>...>>
+struct	differential<Us...>
+:			differential<Us...,
+				xtd::plus<>>
 {};
 
 /***/

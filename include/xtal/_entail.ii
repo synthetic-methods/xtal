@@ -185,9 +185,9 @@ template <          class ..._s>	XTAL_TYP_(ask)       fluid_valued_q	= (some_q<_
 template <          class ..._s>	XTAL_TYP_(ask)       tuple_shaped_q	= (some_q<_s...> and...and _retail:: tuple_shaped_q<_s>) and requires {requires same_v<tuple_shaped<_s>::extent()...>;};
 template <          class ..._s>	XTAL_TYP_(ask)       array_shaped_q	= (some_q<_s...> and...and _retail:: array_shaped_q<_s>) and requires {requires same_v<array_shaped<_s>::extent()...>;};
 template <          class ..._s>	XTAL_TYP_(ask)       fixed_shaped_q	= (some_q<_s...> and...and _retail:: fixed_shaped_q<_s>) and requires {requires same_v<fixed_shaped<_s>::extent()...>;};
-template <          class ..._s>	XTAL_TYP_(ask)       fluid_shaped_q	= (some_q<_s...> and...and _retail:: fluid_shaped_q<_s>);// and requires same size or size == -1
-template <          class ..._s>	XTAL_TYP_(ask)       fixed_q       	= (some_q<_s...> and...and _retail::        fixed_q<_s>);
-template <          class ..._s>	XTAL_TYP_(ask)       fluid_q       	= (some_q<_s...> and...and _retail::        fluid_q<_s>);
+template <          class ..._s>	XTAL_TYP_(ask)       fixed_q       	= (some_q<_s...> and...and _retail:: fixed_q       <_s>) and requires {requires same_v<fixed_shaped<_s>::extent()...>;};
+template <          class ..._s>	XTAL_TYP_(ask)       fluid_shaped_q	= (some_q<_s...> and...and _retail:: fluid_shaped_q<_s>);
+template <          class ..._s>	XTAL_TYP_(ask)       fluid_q       	= (some_q<_s...> and...and _retail:: fluid_q       <_s>);
 
 using _retail::     destruct;
 using _retail::     restruct;
