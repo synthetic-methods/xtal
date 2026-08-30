@@ -1,6 +1,6 @@
 #pragma once
 #include "./any.hh"
-#include "./buffer.hh"
+#include "./store.hh"
 
 
 
@@ -12,39 +12,39 @@ namespace xtal::atom
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-template <class ..._s>	XTAL_TYP_(new)	funnel;
-template <class ..._s>	XTAL_TYP_(let)	funnel_t = typename funnel<_s...>::type;
-template <class ...Ts>	XTAL_TYP_(ask)	funnel_q = bond::tagged_as_p<funnel_t, Ts...>;
+template <class ..._s>	XTAL_TYP_(new)	spool;
+template <class ..._s>	XTAL_TYP_(let)	spool_t = typename spool<_s...>::type;
+template <class ...Ts>	XTAL_TYP_(ask)	spool_q = bond::tagged_as_p<spool_t, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
 /*!
-\brief   A priority-queue based on `atom::buffer_t<A>`.
-\details Currently used for both event funnels and to implement polymorphism.
+\brief   A priority-queue based on `atom::store_t<A>`.
+\details Currently used for both event spools and to implement polymorphism.
 
 \see `occur/schedule.ii`
 \see `processor/polymer.ii`
 */
 template <class A>
-struct funnel<A>
+struct spool<A>
 {
 	template <class T>
 	using endotype = xtd::ranges::view_interface<T>;
 
 	template <class T>
-	using holotype = bond::compose_s<endotype<T>, bond::tag<funnel_t>>;
+	using holotype = bond::compose_s<endotype<T>, bond::tag<spool_t>>;
 
 	template <class T>
 	class homotype : public holotype<T>
 	{
 		using S_ = holotype<T>;
 
-		using U_buffer = buffer_t<A>;
-		using U_point  = typename U_buffer::iterator;
-		using U_value  = typename U_buffer::value_type;
-		using U_count  = typename U_buffer::difference_type;
+		using U_store = store_t<A>;
+		using U_point  = typename U_store::iterator;
+		using U_value  = typename U_store::value_type;
+		using U_count  = typename U_store::difference_type;
 
-		U_buffer u_buffer;
+		U_store u_store;
 		U_count u_begin = 0;
 		U_count u_end   = 0;
 
@@ -54,30 +54,30 @@ struct funnel<A>
 	public:
 		using S_::S_;//NOTE: Inherited and respecialized!
 		/*!
-		\brief   Initializes the funnel with the given `end()`ing.
+		\brief   Initializes the spool with the given `end()`ing.
 		\note   	The final element is placed after `end()`,
 		         facilitating lookahead.
 		*/
 		XTAL_VAL_(new,explicit)
 		homotype(          bond::seek_in_t<>, auto &&...oo)
 		noexcept(false)
-		:	u_buffer{                       U_value{XTAL_REF_(oo)}...}
+		:	u_store{                       U_value{XTAL_REF_(oo)}...}
 		,	u_begin(0), u_end(0 < sizeof...(oo))
 		{}
 		/*!
-		\brief   Initializes the funnel with the given `begin()`ing and `end()`ing.
+		\brief   Initializes the spool with the given `begin()`ing and `end()`ing.
 		\note   	The initial and final elements are respectively placed before `begin()` and after `end()`,
 		         facilitating both lookbehind and lookahead.
 		*/
 		XTAL_VAL_(new,explicit)
 		homotype(auto &&o, bond::seek_in_t<>, auto &&...oo)
 		noexcept(false)
-		:	u_buffer{U_value{XTAL_REF_(o)}, U_value{XTAL_REF_(oo)}...}
+		:	u_store{U_value{XTAL_REF_(o)}, U_value{XTAL_REF_(oo)}...}
 		,	u_begin(1), u_end(0 < sizeof...(oo))
 		{}
 
-		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get)   end(U_count n=0), std::prev(u_buffer.end  (), n + u_end  ))
-		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get) begin(U_count n=0), std::next(u_buffer.begin(), n + u_begin))
+		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get)   end(U_count n=0), std::prev(u_store.end  (), n + u_end  ))
+		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get) begin(U_count n=0), std::next(u_store.begin(), n + u_begin))
 		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get)  peek(U_count n=0), *begin(n))
 		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get)  span(U_count n, U_count m), std::span(begin(n), end(m)))
 		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get)  span(U_count n), span(n, n))
@@ -104,21 +104,21 @@ struct funnel<A>
 		free()
 		noexcept -> void
 		{
-			u_buffer.erase(u_buffer.begin(), end());
+			u_store.erase(u_store.begin(), end());
 		}
 
 		XTAL_VAL_(mutate,inline,let)
 		free(auto &&f)
 		noexcept -> void
 		{
-			u_buffer.erase(std::remove_if(begin(), end(), XTAL_REF_(f)), end());
+			u_store.erase(std::remove_if(begin(), end(), XTAL_REF_(f)), end());
 		}
 		template <auto  f>
 		XTAL_VAL_(mutate,inline,let)
 		free()
 		noexcept -> void
 		{
-			u_buffer.erase(std::remove_if(begin(), end(),           f ), end());
+			u_store.erase(std::remove_if(begin(), end(),           f ), end());
 		}
 		template <class F>
 		XTAL_VAL_(mutate,inline,let)
@@ -126,6 +126,21 @@ struct funnel<A>
 		noexcept -> void
 		{
 			return free<bond::operate<F>{}>();
+		}
+
+		template <auto f=std::identity{}>
+		XTAL_VAL_(return,inline,let)
+		find(auto &&w)
+		noexcept -> U_point
+		{
+			if constexpr (same_q<std::identity, decltype(f)>) {
+				return std::lower_bound(begin(), u_store.end(), XTAL_REF_(w));
+			}
+			else {
+				return std::lower_bound(begin(), u_store.end(), XTAL_REF_(w)
+				,	[] (auto &&x, auto &&y) XTAL_0FN_(to) (f(x) < f(y))
+				);
+			}
 		}
 
 		/*!
@@ -138,7 +153,7 @@ struct funnel<A>
 		{
 			assert(i < end());
 			u_begin -= i < begin();
-			u_buffer.erase(i);
+			u_store.erase(i);
 			abandon(begin() == end());
 		}
 		XTAL_VAL_(let)
@@ -148,20 +163,6 @@ struct funnel<A>
 			advance();
 			abandon(begin() == end());
 		}
-		XTAL_VAL_(return,inline,let)
-		scan(auto &&w)
-		noexcept -> U_point
-		{
-			return std::lower_bound(begin(), u_buffer.end(), XTAL_REF_(w));
-		}
-		XTAL_VAL_(return,inline,let)
-		scan(auto &&w, auto &&f)
-		noexcept -> U_point
-		{
-			return std::lower_bound(begin(), u_buffer.end(), XTAL_REF_(w)
-			,	[f=XTAL_REF_(f)] (auto &&x, auto &&y) XTAL_0FN_(to) (f(x) < f(y))
-			);
-		}
 		/*!
 		\note   	Conflicting entries w.r.t. `==` are overwritten.
 		*/
@@ -169,8 +170,8 @@ struct funnel<A>
 		push(same_q<U_value> auto &&u)
 		noexcept -> U_point
 		{
-			U_point v_ = scan(u);
-			if (u_buffer.size() and u == *v_) {
+			U_point v_ = find(u);
+			if (u_store.size() and u == *v_) {
 				v_->~U_value(); return new (v_) U_value(XTAL_REF_(u));
 			}
 			else {
@@ -188,13 +189,13 @@ struct funnel<A>
 		poke(U_point v_, same_q<U_value> auto &&u)
 		noexcept -> U_point
 		{
-			return u_buffer.insert(v_, XTAL_REF_(u));
+			return u_store.insert(v_, XTAL_REF_(u));
 		}
 		XTAL_VAL_(mutate,inline,let)
 		poke(U_point v_, auto &&..._s)
 		noexcept -> U_point
 		{
-			return u_buffer.emplace(v_, XTAL_REF_(_s)...);
+			return u_store.emplace(v_, XTAL_REF_(_s)...);
 		}
 
 	};

@@ -38,7 +38,7 @@ struct define
 		using T_ = typename S_::self_type;
 	
 	public:// CONSTRUCT
-		using S_::S_;
+		using S_::S_; XTAL_VAL_(set) ANY = text_type{"processor"};
 
 		template <class ...Xs>
 		struct binding
@@ -90,40 +90,44 @@ struct define
 				*/
 				template <signed N_ion> requires in_v<N_ion, -1>
 				XTAL_VAL_(return,inline,let)
-				flux(occur::review_q auto &&rev, occur::cursor_q auto &&cur)
+				flux(
+					occur::review_q auto &&rev
+				,	occur::cursor_q auto &&cur
+				)
 				noexcept -> signed
 				{
-					if (1 == R_::template fuse<N_ion>(cur)) {
-						return 1;
+					auto const fused = 1 == R_::template fuse<N_ion>(cur);
+					if (not fused) {
+						(void) self().pump([&, this] (counted_q auto scan, counter_q auto step)
+						XTAL_0FN_(to) (self().template flux<N_ion>(std::in_place
+						,	rev.subview(scan)
+						,	cur.subview(scan).skip(step))));
+						(void) R_::template flux<+1>(constant_t<-1>{}, XTAL_REF_(cur));
 					}
-					(void) self().pump([&, this] (counted_q auto scan, counter_q auto step)
-					XTAL_0FN_(to) (self().template flux<N_ion>(std::in_place
-					,	rev.subview(scan)
-					,	cur.subview(scan).skip(step))));
-					(void) R_::template flux<+1>(constant_t<-1>{}, XTAL_REF_(cur));
-					return 0;
+					return fused;
 				}
 				/*!
 				\brief  	Renders the subslice of designated by `rev` and `cur`.
 				*/
 				template <signed N_ion> requires in_v<N_ion, -1>
 				XTAL_VAL_(return,inline,let)
-				flux(std::in_place_t, occur::review_q auto &&rev, occur::cursor_q auto &&cur)
+				flux(std::in_place_t
+				,	occur::review_q auto &&rev
+				,	occur::cursor_q auto &&cur
+				)
 				noexcept -> signed
 				{
-					using V_state = XTAL_ALL_(rev.view());
-					using V_share = ordinal_constant_t<bond::seek_truth_v<_detail::recollection_p<Xs, V_state>...>>;
-					if (1 == R_::template flux_unrest<N_ion>(V_share{}, XTAL_REF_(rev), XTAL_REF_(cur))) {
-						return 1;
-					}
-					else {
+					using V_stock = XTAL_ALL_(rev.view());
+					using V_share = bond::seek_truth<_detail::recollection_p<Xs, V_stock>...>;
+					auto const fused = 1 == R_::template flux_unrest<N_ion>(V_share{}, XTAL_REF_(rev), XTAL_REF_(cur));
+					if (not fused) {
 						auto res = R_::method();// Materialize...
 						auto x0 = point_f(res);
 						auto y0 = point_f(rev);
 						auto sN = count_f(rev);
 						_detail::copy_to(y0, x0, sN);
-						return 0;
 					}
+					return fused;
 				}
 
 			};
@@ -225,30 +229,45 @@ struct defer<U>
 
 		/*!
 		\brief  	Defines the range-lifted form of `head` by lifting the underlying `process`.
-		\brief  	Parameter resolution is only performed at the beginning of each block.
-		\brief  	If `1 <= sizeof...(Ns)`, the returned range is type-erased with `ranges::any_view` (so it can be `vtable`d).
+		Parameter resolution is only performed at the beginning of each block.
+		If `1 <= sizeof...(Ns)`, the returned range is type-erased with `ranges::any_view` (so it can be `vtable`d).
 		*/
 		XTAL_FN2_(do) (template <auto ...Ns>
 		XTAL_VAL_(return,inline,let)
 		method(auto &&...xs),
 		noexcept -> auto
 		{
-			return normalize_f<Ns...>(applicative_f(head().template
-				reify<iteratee_t<decltype(xs)> &&...>(constant_t<Ns>{}...), XTAL_REF_(xs)...));
+			return exput_f<Ns...>(submethod<Ns...>(input_f<Ns...>(XTAL_REF_(xs))...));
 		})
 
-	private:
+	protected:
+		XTAL_FN2_(do) (template <auto ...Ns>
+		XTAL_VAL_(return,inline,let)
+		submethod(auto &&...xs),
+		noexcept -> auto
+		{
+			return applicative_f(head().template
+				reify<iteratee_t<decltype(xs)> &&...>(constant_t<Ns>{}...), XTAL_REF_(xs)...);
+		})
 
 		template <auto ...Ns>
 		XTAL_VAL_(return,inline,set)
-		normalize_f(auto &&y)
+		input_f(auto &&x)
 		noexcept -> decltype(auto)
 		{
 			XTAL_IF0
-			XTAL_0IF (none_v<Ns...>) {return           XTAL_REF_(y) ;}
-			XTAL_0IF (some_v<Ns...>) {return derange_f(XTAL_REF_(y));}
+			XTAL_0IF (in_v<iterable_q<decltype(x)>>) {return                  XTAL_REF_(x) ;}
+			XTAL_0IF (un_v<iterable_q<decltype(x)>>) {return processor::let_f(XTAL_REF_(x));}
 		}
-		
+		template <auto ...Ns>
+		XTAL_VAL_(return,inline,set)
+		exput_f(auto &&y)
+		noexcept -> decltype(auto)
+		{
+			XTAL_IF0
+			XTAL_0IF (none_v<Ns...>) {return             XTAL_REF_(y) ;}
+			XTAL_0IF (some_v<Ns...>) {return rearrange_f(XTAL_REF_(y));}
+		}
 
 	};
 };

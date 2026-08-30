@@ -275,41 +275,41 @@ public:
 	XTAL_VAL_(set)    aphex_i = aphex_type{0, 1};
 
 	XTAL_VAL_(return,inline,set)
-	delta_f(auto &&o)
+	delta_f(auto const o)
 	noexcept -> delta_type
 	{
-		if constexpr (cardinal_q<decltype(o)>) {return std::bit_cast<delta_type>(static_cast<sigma_type>(XTAL_REF_(o)));}
-		else                                   {return   static_cast<delta_type>(                        XTAL_REF_(o) );}
+		if constexpr (cardinal_q<decltype(o)>) {return std::bit_cast<delta_type>(static_cast<sigma_type>(o));}
+		else                                   {return   static_cast<delta_type>(                        o );}
 	}
 	XTAL_VAL_(return,inline,set)
-	sigma_f(auto &&o)
+	sigma_f(auto const o)
 	noexcept -> sigma_type
 	{
-		if constexpr (cardinal_q<decltype(o)>) {return   static_cast<sigma_type>(                        XTAL_REF_(o) );}
-		else                                   {return std::bit_cast<sigma_type>(static_cast<delta_type>(XTAL_REF_(o)));}
+		if constexpr (cardinal_q<decltype(o)>) {return   static_cast<sigma_type>(                        o );}
+		else                                   {return std::bit_cast<sigma_type>(static_cast<delta_type>(o));}
 	}
 	XTAL_VAL_(return,inline,set)
-	alpha_f(auto &&o)
+	alpha_f(auto const o)
 	noexcept -> alpha_type
 	{
-		if constexpr (integral_q<decltype(o)>) {return   static_cast<alpha_type>(delta_f(XTAL_REF_(o)));}
-		else                                   {return   static_cast<alpha_type>(        XTAL_REF_(o) );}
+		if constexpr (integral_q<decltype(o)>) {return   static_cast<alpha_type>(delta_f(o));}
+		else                                   {return   static_cast<alpha_type>(        o );}
 	}
 
 	XTAL_VAL_(return,inline,set)
-	aphex_f(simplex_q auto &&o_re, simplex_q auto &&o_im)
+	aphex_f(simplex_q auto const o_re, simplex_q auto const o_im)
 	noexcept -> aphex_type
 	{
-		return {alpha_f(XTAL_REF_(o_re)), alpha_f(XTAL_REF_(o_im))};
+		return {alpha_f(o_re), alpha_f(o_im)};
 	}
 	XTAL_VAL_(return,inline,set)
-	aphex_f(simplex_q auto &&o_re)
+	aphex_f(simplex_q auto const o_re)
 	noexcept -> aphex_type
 	{
-		return {alpha_f(XTAL_REF_(o_re))};
+		return {alpha_f(o_re)};
 	}
 	XTAL_VAL_(return,inline,set)
-	aphex_f(complex_q auto &&o)
+	aphex_f(complex_q auto const o)
 	noexcept -> aphex_type
 	{
 		return aphex_f(o.real(), o.imag());
@@ -330,7 +330,7 @@ public:
 	diplo_f(delta_type n_zoom, alpha_type o_silon)
 	noexcept -> alpha_type
 	{
-		return xtd::ldexp(XTAL_MOV_(o_silon), XTAL_MOV_(n_zoom));
+		return xtd::ldexp(o_silon, n_zoom);
 	}
 	XTAL_VAL_(return,inline,set)
 	diplo_f(sigma_type n_zoom, alpha_type o_silon)
@@ -368,12 +368,12 @@ public:
 	XTAL_VAL_(return,inline,set) diplo_f(auto n_zoom, alpha_type o_silon)
 	noexcept -> auto
 	{
-		return diplo_f(value_f(XTAL_REF_(n_zoom)), o_silon);
+		return diplo_f(value_f(n_zoom), o_silon);
 	}
 
 	template <int N_silon=0>
 	XTAL_VAL_(return,inline,set)
-	diplo_f(auto const &n_zoom)
+	diplo_f(auto const n_zoom)
 	noexcept -> alpha_type
 	{
 		auto constexpr o_silon = alpha_1/alpha_type{sigma_1 << fraction.depth - signum_v<N_silon>*N_silon};
@@ -397,7 +397,7 @@ public:
 	/*!
 	\returns	The `constexpr` equivalent of `std:pow(0.5, n_zoom)`.
 	*/
-	template <int N_silon=0> XTAL_VAL_(return,inline,set) haplo_f(auto const &n_zoom) noexcept -> auto {return diplo_f<-N_silon>(-   n_zoom );}
+	template <int N_silon=0> XTAL_VAL_(return,inline,set) haplo_f(auto const n_zoom) noexcept -> auto {return diplo_f<-N_silon>(-   n_zoom );}
 	template <int N_silon=0> XTAL_VAL_(return,inline,set) haplo_f(                  ) noexcept -> auto {return diplo_f<-N_silon>(-full.count);}
 	XTAL_VAL_(set) haplo_0 = haplo_f(0);
 	XTAL_VAL_(set) haplo_1 = haplo_f(1);
@@ -453,7 +453,7 @@ public:
 	\returns	The difference between floating-point values at the scale designated by `n_zoom`.
 	*/
 	XTAL_VAL_(return,inline,set)
-	epsilon_f(delta_type const &n_zoom=1)
+	epsilon_f(delta_type const n_zoom=1)
 	noexcept -> alpha_type
 	{
 		auto constexpr N = fraction.depth + 1;
@@ -464,7 +464,7 @@ public:
 	\returns	The value `n_zoom` steps above `(alpha_type) 1`.
 	*/
 	XTAL_VAL_(return,inline,set)
-	upsilon_f(delta_type const &n_zoom=1, delta_type const &n_zone=0)
+	upsilon_f(delta_type const n_zoom=1, delta_type const n_zone=0)
 	noexcept -> alpha_type
 	{
 		auto constexpr N_diff = fraction.depth + 1;
@@ -476,7 +476,7 @@ public:
 	\returns	The value `n_zoom` steps below `(alpha_type) 1`.
 	*/
 	XTAL_VAL_(return,inline,set)
-	dnsilon_f(delta_type const &n_zoom=1, delta_type const &n_zone=0)
+	dnsilon_f(delta_type const n_zoom=1, delta_type const n_zone=0)
 	noexcept -> alpha_type
 	{
 		auto constexpr N_diff = fraction.depth + 2;
@@ -496,7 +496,7 @@ public:
 	\note    Equivalent to `std::numeric_limits<alpha_type>::min()/2`.
 	*/
 	XTAL_VAL_(return,inline,set)
-	minilon_f(delta_type const &n_zoom=0)
+	minilon_f(delta_type const n_zoom=0)
 	noexcept -> alpha_type
 	{
 		return haplo_f(unit.mark >> n_zoom);
@@ -507,50 +507,50 @@ public:
 	*/
 	XTAL_VAL_(return,inline,set)
 	minimum_f()
-	noexcept -> decltype(auto)
+	noexcept -> auto
 	{
 		return minilon_f();
 	}
 	XTAL_VAL_(return,inline,set)
-	minimum_f(auto &&w)
-	noexcept -> decltype(auto)
+	minimum_f(auto const w)
+	noexcept -> auto
 	{
-		return XTAL_REF_(w);
+		return w;
 	}
 	XTAL_VAL_(return,inline,set)
-	minimum_f(auto &&w, auto &&x)
-	noexcept -> decltype(auto)
+	minimum_f(auto const w, auto const x)
+	noexcept -> auto
 	{
 		using W = XTAL_ALL_(w);
 		using X = XTAL_ALL_(x);
 		XTAL_IF0
 		XTAL_0IF (sizeof(W) < full.width) {
-			return minimum_f(value_f(XTAL_REF_(w)), XTAL_REF_(x));
+			return minimum_f(value_f(w), x);
 		}
 		XTAL_0IF (sizeof(X) < full.width) {
-			return minimum_f(XTAL_REF_(w), value_f(XTAL_REF_(x)));
+			return minimum_f(w, value_f(x));
 		}
 		XTAL_0IF (different_q<W, X>) {
-			return w > x? XTAL_REF_(x): XTAL_REF_(w);
+			return w > x? x: w;
 		}
 		XTAL_0IF_(consteval) {
 			auto m_ = -  static_cast<delta_type>(w > x);
-			auto w_ = xtd::bit_cast<delta_type>(XTAL_REF_(w));
-			auto x_ = xtd::bit_cast<delta_type>(XTAL_REF_(x));
+			auto w_ = xtd::bit_cast<delta_type>(w);
+			auto x_ = xtd::bit_cast<delta_type>(x);
 			w_ ^= x_; m_ &= w_;
 			x_ ^= m_;
 			w_ ^= x_;
 			return xtd::bit_cast<W>(w_);
 		}
 		XTAL_0IF_(else) {
-			return std::min<W>({XTAL_REF_(w), XTAL_REF_(x)});
+			return std::min<W>({w, x});
 		}
 	}
 	XTAL_VAL_(return,inline,set)
-	minimum_f(auto &&w, auto &&x, auto &&...xs)
-	noexcept -> decltype(auto)
+	minimum_f(auto const w, auto const x, auto const ...xs)
+	noexcept -> auto
 	{
-		return minimum_f(minimum_f(XTAL_REF_(w), XTAL_REF_(x)), XTAL_REF_(xs)...);
+		return minimum_f(minimum_f(w, x), xs...);
 	}
 
 	/*!
@@ -558,7 +558,7 @@ public:
 	\note    Equivalent to `2/std::numeric_limits<alpha_type>::min()`.
 */
 	XTAL_VAL_(return,inline,set)
-	maxilon_f(delta_type const &n_zoom=0)
+	maxilon_f(delta_type const n_zoom=0)
 	noexcept -> alpha_type
 	{
 		return diplo_f(unit.mark >> n_zoom);
@@ -569,50 +569,50 @@ public:
 	*/
 	XTAL_VAL_(return,inline,set)
 	maximum_f()
-	noexcept -> decltype(auto)
+	noexcept -> auto
 	{
 		return maxilon_f();
 	}
 	XTAL_VAL_(return,inline,set)
-	maximum_f(auto &&w)
-	noexcept -> decltype(auto)
+	maximum_f(auto const w)
+	noexcept -> auto
 	{
-		return XTAL_REF_(w);
+		return w;
 	}
 	XTAL_VAL_(return,inline,set)
-	maximum_f(auto &&w, auto &&x)
-	noexcept -> decltype(auto)
+	maximum_f(auto const w, auto const x)
+	noexcept -> auto
 	{
 		using W = XTAL_ALL_(w);
 		using X = XTAL_ALL_(x);
 		XTAL_IF0
 		XTAL_0IF (sizeof(W) < full.width) {
-			return maximum_f(value_f(XTAL_REF_(w)), XTAL_REF_(x));
+			return maximum_f(value_f(w), x);
 		}
 		XTAL_0IF (sizeof(X) < full.width) {
-			return maximum_f(XTAL_REF_(w), value_f(XTAL_REF_(x)));
+			return maximum_f(w, value_f(x));
 		}
 		XTAL_0IF (different_q<W, X>) {
-			return w < x? XTAL_REF_(x): XTAL_REF_(w);
+			return w < x? x: w;
 		}
 		XTAL_0IF_(consteval) {
 			auto m_ = -  static_cast<delta_type>(w < x);
-			auto w_ = xtd::bit_cast<delta_type>(XTAL_REF_(w));
-			auto x_ = xtd::bit_cast<delta_type>(XTAL_REF_(x));
+			auto w_ = xtd::bit_cast<delta_type>(w);
+			auto x_ = xtd::bit_cast<delta_type>(x);
 			w_ ^= x_; m_ &= w_;
 			x_ ^= m_;
 			w_ ^= x_;
 			return xtd::bit_cast<W>(w_);
 		}
 		XTAL_0IF_(else) {
-			return std::max<W>({XTAL_REF_(w), XTAL_REF_(x)});
+			return std::max<W>({w, x});
 		}
 	}
 	XTAL_VAL_(return,inline,set)
-	maximum_f(auto &&w, auto &&x, auto &&...xs)
-	noexcept -> decltype(auto)
+	maximum_f(auto const w, auto const x, auto const ...xs)
+	noexcept -> auto
 	{
-		return maximum_f(maximum_f(XTAL_REF_(w), XTAL_REF_(x)), XTAL_REF_(xs)...);
+		return maximum_f(maximum_f(w, x), xs...);
 	}
 
 

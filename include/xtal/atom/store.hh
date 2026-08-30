@@ -11,9 +11,9 @@ namespace xtal::atom
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-template <class ..._s>	XTAL_TYP_(new)	buffer;
-template <class ..._s>	XTAL_TYP_(let)	buffer_t = typename buffer<_s...>::type;
-template <class ...Ts>	XTAL_TYP_(ask)	buffer_q = bond::tagged_as_p<buffer_t, Ts...>;
+template <class ..._s>	XTAL_TYP_(new)	store;
+template <class ..._s>	XTAL_TYP_(let)	store_t = typename store<_s...>::type;
+template <class ...Ts>	XTAL_TYP_(ask)	store_q = bond::tagged_as_p<store_t, Ts...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -32,28 +32,28 @@ then a fixed-capacity implementation is provided.
 \todo    Implement support functions like `std::erase(?:_if)`, and any additions to C++20.
 */
 template <extra_scalar_q U_data>
-struct buffer<U_data *>
+struct store<U_data *>
 {
-	using type = bond::compose_s<std::vector<U_data>, bond::tag<buffer_t>>;
+	using type = bond::compose_s<std::vector<U_data>, bond::tag<store_t>>;
 
 };
 template <extra_vector_q A_data> requires _detail::  elastic_fixed_q<A_data>
-struct buffer<A_data>
+struct store<A_data>
 {
 	using U_data = typename fixed<A_data>::value_type;
 
-	using type = bond::compose_s<std::vector<U_data>, bond::tag<buffer_t>>;
+	using type = bond::compose_s<std::vector<U_data>, bond::tag<store_t>>;
 
 };
 template <extra_vector_q A_data> requires _detail::inelastic_fixed_q<A_data>
-struct buffer<A_data>
+struct store<A_data>
 {
 	using U_data = typename fixed<A_data>::value_type;
 	using T_data = typename _detail::aligned<U_data>::type;
 	static auto constexpr N_data = fixed<A_data>::extent();
 
 	template <class T>
-	using holotype = bond::compose_s<xtd::ranges::view_interface<T>, bond::tag<buffer_t>>;
+	using holotype = bond::compose_s<xtd::ranges::view_interface<T>, bond::tag<store_t>>;
 
 	template <class T>
 	class homotype : public holotype<T>
@@ -337,7 +337,7 @@ struct buffer<A_data>
 			auto iN_ = offence_f(iN);
 			auto i0_ = offence_f(i0);
 			XTAL_IF0
-			XTAL_0IF (submolecular_q<value_type> and same_q<iterator, J>) {
+			XTAL_0IF (xtd::structurally_constructible<value_type> and same_q<iterator, J>) {
 				deserve(sN, i0); std::memcpy(i0_, offence_f(j0), value_size_*sN);
 			}
 			XTAL_0IF (not xtd::trivially_constructible<value_type>) {

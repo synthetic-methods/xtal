@@ -4,5 +4,6 @@
 #include "./resize.cc"
 #include "./restep.cc"
 #include "./review.cc"
+#include "./revise.cc"
 #include "./rewind.cc"
 #include "./stage.cc"

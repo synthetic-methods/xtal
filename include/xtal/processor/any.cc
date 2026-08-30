@@ -26,10 +26,10 @@ struct irritator_mix
 
 		template <auto onset=0>
 		XTAL_VAL_(return,inline,let)
-		method(auto &&...xs) const
+		method(auto const ...xs) const
 		noexcept -> auto
 		{
-			return (XTAL_REF_(xs) +...+ onset);
+			return (xs +...+ onset);
 		}
 
 	};
@@ -90,13 +90,13 @@ TAG_("processor", "construct")
 		using T_alpha = typename bond::fit<>::alpha_type;
 
 		unsigned constexpr N_size = 5;
-		using U_bucket = atom::bucket_t<T_alpha[N_size]>;
+		using U_bundle = atom::bundle_t<T_alpha[N_size]>;
 		
 		auto f = processor::let_f([] (auto &&...xs) XTAL_0FN_(to) (XTAL_REF_(xs) +...+ 0));
-		auto x = U_bucket{ 0,  1,  2,  3,  4};
-		auto y = U_bucket{00, 10, 20, 30, 40};
-		auto z = U_bucket{00, 11, 22, 33, 44};
-		auto a = U_bucket{00, 00, 00, 00, 00};
+		auto x = U_bundle{ 0,  1,  2,  3,  4};
+		auto y = U_bundle{00, 10, 20, 30, 40};
+		auto z = U_bundle{00, 11, 22, 33, 44};
+		auto a = U_bundle{00, 00, 00, 00, 00};
 		auto b = f(x, y);
 		
 		xtd::ranges::move(b, a.begin());

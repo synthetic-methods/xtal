@@ -111,21 +111,22 @@ template <              class ...Ts>  XTAL_TYP_(ask) seek_constant_q = complete_
 
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef XTAL_DOC
-template <int  I, bool ...Ns>	XTAL_TYP_(new) seek_truth;
-template <int  I            >	XTAL_TYP_(new) seek_truth<I              > : constant_t<   -1       > {};
-template <int  I, bool ...Ns>	XTAL_TYP_(new) seek_truth<I,  true, Ns...> : constant_t<    I       > {};
-template <int  I, bool ...Ns>	XTAL_TYP_(new) seek_truth<I, false, Ns...> : seek_truth<1 + I, Ns...> {};
+template <int  I, bool ...Ns>	XTAL_TYP_(new) seek_truth_;
+template <int  I            >	XTAL_TYP_(new) seek_truth_<I              > : ordinal_constant_t<   -1       > {};
+template <int  I, bool ...Ns>	XTAL_TYP_(new) seek_truth_<I,  true, Ns...> : ordinal_constant_t<    I       > {};
+template <int  I, bool ...Ns>	XTAL_TYP_(new) seek_truth_<I, false, Ns...> : seek_truth_<1 + I, Ns...> {};
 #endif
 
-template <        bool ...Ns>	XTAL_VAL_(let) seek_truth_v = seek_truth<0, Ns...>{}();
+template <        bool ...Ns>	XTAL_TYP_(let) seek_truth   = seek_truth_<0, Ns...>;
+template <        bool ...Ns>	XTAL_VAL_(let) seek_truth_v = seek_truth_<0, Ns...>{}();
 ///<\brief   Produces the index of `true` within `Ns...`.
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <auto T, auto ...Ts>
-XTAL_VAL_(let) seek_index_v = seek_truth_v<(T == Ts)...>;
-///<\brief   Produces the index of `T` within `Ts...`.
+template <auto N, auto ...Ns>
+XTAL_VAL_(let) seek_index_v = seek_truth_v<(N == Ns)...>;
+///<\brief   Produces the index of `N` within `Ns...`.
 
 #ifndef XTAL_DOC
 template <auto ...Ns> requires some_v<Ns...>

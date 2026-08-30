@@ -17,14 +17,13 @@ namespace xtal::schedule
 template <typename ...As>
 struct slicer
 {
-	using superkind = bond::compose<As..., scheme::spooled<extent_constant_t<-1>>>;
+	using superkind = bond::compose<As...>;
 
 	template <class S>
 	class subtype : public bond::compose_s<S, superkind>
 	{
 		static_assert(any_q<S>);
 		using S_ = bond::compose_s<S, superkind>;
-		static_assert(scheme::spooled_q<S_>);
 
 	public:
 		using S_::S_;
@@ -135,6 +134,16 @@ struct slicer
 
 			};
 		};
+
+	};
+	template <class S> requires un_v<scheme::spooled_q<bond::compose_s<S, superkind>>>
+	class subtype<S> : public bond::compose_s<S, scheme::spooled<>, slicer<As...>>
+	{
+		static_assert(any_q<S>);
+		using S_ = bond::compose_s<S, scheme::spooled<>, slicer<As...>>;
+
+	public:
+		using S_::S_;
 
 	};
 };

@@ -40,7 +40,7 @@ struct restep<U>
 
 		using step_type = U;
 
-		XTAL_FN1_(go) (XTAL_VAL_(return,inline,get) step, [] (auto &&o, auto &&...oo)
+		XTAL_FN4_(then) (S_, XTAL_VAL_(return,inline,get) step, [] (auto &&o, auto &&...oo)
 		XTAL_0FN_(to) (XTAL_REF_(o).head(XTAL_REF_(oo)...)))
 
 	};

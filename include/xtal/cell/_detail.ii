@@ -51,7 +51,7 @@ struct define_super
 				return S_::template self_f<_s...>(XTAL_REF_(o), XTAL_REF_(oo)...);
 			}
 		}
-		XTAL_FN1_(go) (template <class ..._s> XTAL_VAL_(return,inline,get) self, self_f<_s...>)
+		XTAL_FN4_(then) (subtype, template <class ..._s> XTAL_VAL_(return,inline,get) self, self_f<_s...>)
 		/***/
 
 		XTAL_VAL_(return,inline,let)
@@ -482,8 +482,8 @@ struct refer_explicit_conversion
 		/*!
 		\brief  	Implicit conversion to the singleton kernel-type.
 		*/
-		XTAL_FN0_(go) (XTAL_VAL_(return,inline,explicit) operator U,
-			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
+		XTAL_FN4_(that) (S_, XTAL_VAL_(return,inline,explicit) operator U,
+			[] (auto &&o) XTAL_0FN_(to) (XTAL_REF_(o).head()))
 
 	};
 };
@@ -500,8 +500,8 @@ struct refer_implicit_conversion
 		/*!
 		\brief  	Implicit conversion to the singleton kernel-type.
 		*/
-		XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U,
-			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
+		XTAL_FN4_(that) (S_, XTAL_VAL_(return,inline,implicit) operator U,
+			[] (auto &&o) XTAL_0FN_(to) (XTAL_REF_(o).head()))
 
 	};
 };
@@ -529,8 +529,8 @@ struct refer_implicit_conversion_when_singleton
 		/*!
 		\brief  	Implicit conversion to the singleton kernel-type.
 		*/
-		XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U,
-			[] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).head()))
+		XTAL_FN4_(that) (S_, XTAL_VAL_(return,inline,implicit) operator U,
+			[] (auto &&o) XTAL_0FN_(to) (XTAL_REF_(o).head()))
 
 	};
 };

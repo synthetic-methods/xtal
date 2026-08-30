@@ -87,27 +87,27 @@ struct couple<Us...>
 	public:// CONSTRUCT
 		using S_::S_;
 
- 		XTAL_VAL_(new,explicit)
+ 		XTAL_VAL_(new,inline,explicit)
 		homotype(different_q<std::in_place_t> auto &&u, std::in_place_t)
 		noexcept
 		requires in_v<size, 2>
 		:	S_{versus_f< 0>(u), versus_f< 1>(u)}
 		{}
- 		XTAL_VAL_(new,explicit)
+ 		XTAL_VAL_(new,inline,explicit)
 		homotype(std::in_place_t, different_q<std::in_place_t> auto &&u)
 		noexcept
 		requires in_v<size, 2>
 		:	S_{versus_f<-1>(u), versus_f<0>(u)}
 		{}
 
-		XTAL_VAL_(new,explicit)
+		XTAL_VAL_(new,inline,explicit)
 		homotype(U_arg const u, std::in_place_t)
  		noexcept
 		requires in_v<size, 2>
 		:	S_{versus_f< 0>(u), versus_f< 1>(u)}
  		{
  		}
-		XTAL_VAL_(new,explicit)
+		XTAL_VAL_(new,inline,explicit)
 		homotype(std::in_place_t, U_arg const u)
  		noexcept
 		requires in_v<size, 2>
@@ -116,14 +116,14 @@ struct couple<Us...>
  		}
 
 	public:// OPERATE
-		using S_::operator+; using S_::operator+=;
-		using S_::operator-; using S_::operator-=;
-
-		template <couple_q W> XTAL_VAL_(return,inline,get) operator + (W const &w) const noexcept requires bond::tab_preference_p<W, T> {return w + self()  ;}
-		template <couple_q W> XTAL_VAL_(return,inline,get) operator + (W const &w) const noexcept requires bond::tab_precedence_p<W, T> {return S_::add2_(w);}
-		template <couple_q W> XTAL_VAL_(return,inline,get) operator - (W const &w) const noexcept requires bond::tab_precedence_p<W, T> {return S_::sub2_(w);}
-		template <couple_q W> XTAL_VAL_(mutate,inline,get) operator +=(W const &w)       noexcept requires bond::tab_precedence_p<W, T> {return S_::add1_(w);}
-		template <couple_q W> XTAL_VAL_(mutate,inline,get) operator -=(W const &w)       noexcept requires bond::tab_precedence_p<W, T> {return S_::sub1_(w);}
+//		using S_::operator+; using S_::operator+=;
+//		using S_::operator-; using S_::operator-=;
+//
+//		template <couple_q W> XTAL_VAL_(return,inline,get) operator + (W const &w) const noexcept requires bond::tab_preference_p<W, T> {return w + self()  ;}
+//		template <couple_q W> XTAL_VAL_(return,inline,get) operator + (W const &w) const noexcept requires bond::tab_precedence_p<W, T> {return S_::add2_(w);}
+//		template <couple_q W> XTAL_VAL_(return,inline,get) operator - (W const &w) const noexcept requires bond::tab_precedence_p<W, T> {return S_::sub2_(w);}
+//		template <couple_q W> XTAL_VAL_(mutate,inline,get) operator +=(W const &w)       noexcept requires bond::tab_precedence_p<W, T> {return S_::add1_(w);}
+//		template <couple_q W> XTAL_VAL_(mutate,inline,get) operator -=(W const &w)       noexcept requires bond::tab_precedence_p<W, T> {return S_::sub1_(w);}
 
 		/*!
 		\brief  	Produces the progressive sum/difference, starting from zero if post-fixed.

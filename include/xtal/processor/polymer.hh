@@ -19,7 +19,7 @@ Functionally similar to `monomer`,
 but expands/contracts the voice spool according to `occur::stage` requests/responses.
 
 The attached `store` and `spool` determine the sample store and voice spool respectively.
-The `scan` method of `spool` must return the most recently activated voice for a given `key_s`.
+The `find` method of `spool` must return the most recently activated voice for a given `key_s`.
 The default implementation uses `lower_bound` to this effect.
 */
 template <typename ...As>	struct  polymer;
@@ -167,7 +167,7 @@ public:
 				flux(U_key i_, auto &&...oo)
 				noexcept -> signed
 				{
-					auto u_ = ensemble().scan(i_.head());
+					auto u_ = ensemble().find(i_.head());
 					if (1 <= count_f(ensemble()) and 1 != u_->influx(occur::stage_f(-1))) {
 						assert(u_ < ensemble().end() and i_.head() == u_->head());
 						return u_->template flux<N_ion>(XTAL_REF_(oo)...);
@@ -191,7 +191,7 @@ public:
 				noexcept -> signed
 				{
 					auto const k     = k_.head();
-					auto       e_    = ensemble().scan(k);
+					auto       e_    = ensemble().find(k);
 					bool const onset =                           0 == o  .head(), offset = not onset;
 					bool const reset = e_ < ensemble().end() and k == e_->head(), preset = not reset;
 					if (onset) {

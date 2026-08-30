@@ -43,7 +43,7 @@ struct resize<U>
 
 		using size_type = U;
 
-		XTAL_FN1_(go) (XTAL_VAL_(return,inline,get) size, [] (auto &&o, auto &&...oo)
+		XTAL_FN4_(then) (subtype, XTAL_VAL_(return,inline,get) size, [] (auto &&o, auto &&...oo)
 		XTAL_0FN_(to) (XTAL_REF_(o).head(XTAL_REF_(oo)...)))
 
 		XTAL_VAL_(return,inline,let)

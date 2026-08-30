@@ -1,6 +1,6 @@
 #pragma once
 #include "./any.hh"
-#include "./bucket.hh"
+#include "./bundle.hh"
 
 
 
@@ -11,7 +11,7 @@ namespace xtal::atom
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 /*!
-\brief   Extends `bucket` with component-wise operation.
+\brief   Extends `bundle` with component-wise operation.
 \note    Abstract `quantity`.
 */
 
@@ -35,15 +35,18 @@ template <class U, auto  N, auto  ...Ns> struct   quantify<U(&)[N][Ns]...> : qua
 template <class ...Us> requires un_v<bond::devise_condensed_p<          Us...>>
 struct quantify<Us...> :             bond::devise_condensed_s<quantify, Us...>
 {};
+
 template <class ...Us>
 struct quantify
 {
 	template <class T>
-	using endotype = typename bucket<Us...>::template homotype<T>;
+	using endotype = typename bundle<Us...>::template homotype<T>;
 
 	template <class T>
-	using holotype = bond::compose_s<endotype<T>, bond::tag<quantify_t>>;
-
+	using holotype = bond::compose_s<endotype<T>
+	,	bond::tag<quantify_t>
+//	,	bond::devise_vaporized_s<quantify, Us...>
+	>;
 	template <class T>
 	class homotype : public holotype<T>
 	{
@@ -72,8 +75,8 @@ struct quantify
 		template <size_type I> XTAL_VAL_(return,inline,set) zip_get(         auto &&t) noexcept -> decltype(auto) {return                       (XTAL_REF_(t));}
 		template <size_type I> XTAL_VAL_(return,inline,set) zip_got(         auto &&t) noexcept -> decltype(auto) {return             zip_get<I>(XTAL_REF_(t));}
 
-		template <size_type I> XTAL_VAL_(return,inline,set) zip_get(bucket_q auto &&t) noexcept -> decltype(auto) requires XTAL_TRY_(to) (get<I>(XTAL_REF_(t)))
-		template <size_type I> XTAL_VAL_(return,inline,set) zip_got(bucket_q auto &&t) noexcept -> decltype(auto) requires XTAL_TRY_(to) (got<I>(XTAL_REF_(t)))
+		template <size_type I> XTAL_VAL_(return,inline,set) zip_get(bundle_q auto &&t) noexcept -> decltype(auto) requires XTAL_TRY_(to) (get<I>(XTAL_REF_(t)))
+		template <size_type I> XTAL_VAL_(return,inline,set) zip_got(bundle_q auto &&t) noexcept -> decltype(auto) requires XTAL_TRY_(to) (got<I>(XTAL_REF_(t)))
 
 	public:
 	//	TODO: Implement `zip_*` for non-`constexpr` functions?
@@ -278,7 +281,7 @@ struct quantify
 		/*!
 		\internal
 		The purpose of the different `operator` implementations is to handle
-		`bucket_revalued_q`s, which have different `initializer_t`s and `value_type`s.
+		`bundle_revalued_q`s, which have different `initializer_t`s and `value_type`s.
 
 		It's safer to assign the result of the binary operator via `zip_from` (using `got`/`coelement`),
 		than to use apply the assignment directly via `zip_with` (using `get` for both `self()` and the arguments).
@@ -293,10 +296,10 @@ struct quantify
 			else                      {return zip_with<[] (auto &x, auto const &y) XTAL_0FN_(do) (x /=y)>(        w);}
 		}
 		/***/
-		template <class W> XTAL_VAL_(mutate,inline,get)  mul1_(W const &w)       noexcept requires bucket_revalued_q<T> {auto &s = self(); s = mul2_(w); return s;}
-		template <class W> XTAL_VAL_(mutate,inline,get)  div1_(W const &w)       noexcept requires bucket_revalued_q<T> {auto &s = self(); s = div2_(w); return s;}
-		template <class W> XTAL_VAL_(mutate,inline,get)  add1_(W const &w)       noexcept requires bucket_revalued_q<T> {auto &s = self(); s = add2_(w); return s;}
-		template <class W> XTAL_VAL_(mutate,inline,get)  sub1_(W const &w)       noexcept requires bucket_revalued_q<T> {auto &s = self(); s = sub2_(w); return s;}
+		template <class W> XTAL_VAL_(mutate,inline,get)  mul1_(W const &w)       noexcept requires bundle_revalued_q<T> {auto &s = self(); s = mul2_(w); return s;}
+		template <class W> XTAL_VAL_(mutate,inline,get)  div1_(W const &w)       noexcept requires bundle_revalued_q<T> {auto &s = self(); s = div2_(w); return s;}
+		template <class W> XTAL_VAL_(mutate,inline,get)  add1_(W const &w)       noexcept requires bundle_revalued_q<T> {auto &s = self(); s = add2_(w); return s;}
+		template <class W> XTAL_VAL_(mutate,inline,get)  sub1_(W const &w)       noexcept requires bundle_revalued_q<T> {auto &s = self(); s = sub2_(w); return s;}
 		template <class W> XTAL_VAL_(mutate,inline,get)  mul1_(W const &w)       noexcept {return zip_with<[] (auto       &x, auto const &y) XTAL_0FN_(do) (x *=y)>(w);}
 	//	template <class W> XTAL_VAL_(mutate,inline,get)  div1_(W const &w)       noexcept {return zip_with<[] (auto       &x, auto const &y) XTAL_0FN_(do) (x /=y)>(w);}
 		template <class W> XTAL_VAL_(mutate,inline,get)  add1_(W const &w)       noexcept {return zip_with<[] (auto       &x, auto const &y) XTAL_0FN_(do) (x +=y)>(w);}
@@ -331,6 +334,97 @@ struct quantify
 
 
 ////////////////////////////////////////////////////////////////////////////////
+
+template <xtd::named_operation ...Us>
+struct quantify<Us...> : bond::compose<quantify<Us>...>
+{};
+
+template <xtd::named_operation U>
+struct quantify<U> : bond::compose<>
+{};
+
+template <>
+struct quantify<xtd::plus<>>
+{
+	template <class S>
+	class subtype : public S
+	{
+		using S_ = S;
+		using A_ = typename S_:: archetype;
+		using T_ = typename S_:: self_type;
+		using U_ = typename S_::value_type;
+
+	public:// CONSTRUCT
+		using S_::S_;
+
+	public:// OPERATE
+		using S_::self;
+		using S_::operator+; using S_::operator+=;
+		using S_::operator-; using S_::operator-=;
+
+		XTAL_VAL_(return,inline,get) operator + (bond::tab_preference_p<T_> auto const &w) const noexcept requires quantify_q<decltype(w)> {return    w + self();}
+		XTAL_VAL_(return,inline,get) operator + (bond::tab_precedence_q<T_> auto const &w) const noexcept requires quantify_q<decltype(w)> {return    S_::add2_(w);}
+		XTAL_VAL_(return,inline,get) operator - (bond::tab_precedence_q<T_> auto const &w) const noexcept requires quantify_q<decltype(w)> {return    S_::sub2_(w);}
+		XTAL_VAL_(mutate,inline,get) operator +=(bond::tab_precedence_q<T_> auto const &w)       noexcept requires quantify_q<decltype(w)> {return    S_::add1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator -=(bond::tab_precedence_q<T_> auto const &w)       noexcept requires quantify_q<decltype(w)> {return    S_::sub1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator +=(std ::initializer_list<U_>             w)       noexcept requires fixed_valued_q<A_>      {return self() += T_(w);}
+		XTAL_VAL_(mutate,inline,get) operator -=(std ::initializer_list<U_>             w)       noexcept requires fixed_valued_q<A_>      {return self() -= T_(w);}
+		/*!
+		\returns	The reduction of `self` w.r.t. multiplication.
+		*/
+		XTAL_VAL_(return,inline,let)
+		crush() const
+		noexcept -> auto
+		{
+			return S_::template reduce<xtd::plus<>{}>();
+		}
+
+	};
+};
+template <>
+struct quantify<xtd::multiplies<>>
+{
+	template <class S>
+	class subtype : public S
+	{
+		using S_ = S;
+		using A_ = typename S_:: archetype;
+		using T_ = typename S_:: self_type;
+		using U_ = typename S_::value_type;
+
+	public:// CONSTRUCT
+		using S_::S_;
+
+	public:// OPERATE
+		using S_::self;
+		using S_::operator*; using S_::operator*=;
+		using S_::operator/; using S_::operator/=;
+
+		XTAL_VAL_(return,inline,get) operator * (bond::tab_preference_p<T_> auto const &w) const noexcept requires quantify_q<decltype(w)> {return    w * self();}
+		XTAL_VAL_(return,inline,get) operator * (bond::tab_precedence_q<T_> auto const &w) const noexcept requires quantify_q<decltype(w)> {return    S_::mul2_(w);}
+		XTAL_VAL_(return,inline,get) operator / (bond::tab_precedence_q<T_> auto const &w) const noexcept requires quantify_q<decltype(w)> {return    S_::div2_(w);}
+		XTAL_VAL_(mutate,inline,get) operator *=(bond::tab_precedence_q<T_> auto const &w)       noexcept requires quantify_q<decltype(w)> {return    S_::mul1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator /=(bond::tab_precedence_q<T_> auto const &w)       noexcept requires quantify_q<decltype(w)> {return    S_::div1_(w);}
+		XTAL_VAL_(mutate,inline,get) operator *=(std ::initializer_list<U_>             w)       noexcept requires fixed_valued_q<A_>      {return self() *= T_(w);}
+		XTAL_VAL_(mutate,inline,get) operator /=(std ::initializer_list<U_>             w)       noexcept requires fixed_valued_q<A_>      {return self() /= T_(w);}
+		/*!
+		\returns	The reduction of `self` w.r.t. multiplication.
+		*/
+		XTAL_VAL_(return,inline,let)
+		crush() const
+		noexcept -> auto
+		{
+			return S_::template reduce<xtd::multiplies<>{}>();
+		}
+
+	};
+};
+/*/// Already expanded!
+template <>
+struct quantify<xtd::plus_multiplies<>>
+:	bond::compose<quantify<xtd::plus<>>, quantify<xtd::multiplies<>>>
+{};
+/***/
 
 ///////////////////////////////////////////////////////////////////////////////
 }/////////////////////////////////////////////////////////////////////////////

@@ -78,12 +78,12 @@ struct refer_unprocessed
 template <class T, class Y=T>
 concept connection_p = any_q<T> and requires (T t)
 {
-	{t.state()} -> isomorphic_q<Y>;
+	{t.stock()} -> isomorphic_q<Y>;
 };
 template <class T, class Y=T>
 concept collection_p = any_q<T> and requires (T t)
 {
-	{t.state()} -> isomorphic_q<Y>;
+	{t.stock()} -> isomorphic_q<Y>;
 	{t.store()} -> isomorphic_q<Y>;
 };
 template <class T, class Y>

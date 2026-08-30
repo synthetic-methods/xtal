@@ -65,30 +65,20 @@ template <class  T             >	XTAL_TYP_(let)              based_t	=          
 template <class  T             >	XTAL_TYP_(ask)              based_q	=      std::same_as<T, based_t<T>>;
 template <class  T             >	XTAL_TYP_(ask)            unbased_q	=  not std::same_as<T, based_t<T>>;
 
-template <          class ..._s>	XTAL_TYP_(new)           fungible              : std::false_type                                                {};
-template <class  T, class ..._s>	XTAL_TYP_(new)           fungible<T, _s...>    : std::conjunction<fungible<T, _s>...>                           {};
-template <class  T, class  X   >	XTAL_TYP_(new)           fungible<T, X    >    : std::disjunction<std::is_base_of<T, X>, std::is_base_of<X, T>> {};
-template <          class ..._s>	XTAL_TYP_(ask)           fungible_q	=      fungible<based_t<_s>...>{}();
-template <          class ..._s>	XTAL_TYP_(ask)         infungible_q	=  not fungible<based_t<_s>...>{}();
+template <          class ..._s>	XTAL_TYP_(new)          isotropic : xtd::is_same_type_as<_s...>{};
+template <          class ..._s>	XTAL_TYP_(new)          epitropic : xtd::is_same_make_as<_s...>{};
+template <          class ..._s>	XTAL_TYP_(new)         isomorphic :            isotropic<_s...>{};
+template <          class ..._s>	XTAL_TYP_(new)         epimorphic :            epitropic<_s...>{};
 
-template <          class ..._s>	XTAL_TYP_(new)          isotropic ;
-template <          class ..._s>	XTAL_TYP_(new)          epitropic ;
-template <class  T, class ..._s>	XTAL_TYP_(new)          isotropic<T, _s...> : std::conjunction<std::is_same<         based_t<_s>, based_t<T>>...> {};
-template <class  T, class ..._s>	XTAL_TYP_(new)          epitropic<T, _s...> : std::conjunction<std::is_constructible<based_t<_s>,         T >...> {};
-template <          class ..._s>	XTAL_TYP_(ask)          isotropic_q	=   isotropic<   _s...>{}();
-template <          class ..._s>	XTAL_TYP_(ask)          epitropic_q	=   epitropic<   _s...>{}();
+template <          class ..._s>	XTAL_TYP_(ask)          isotropic_q	=          isotropic<_s...>::value;
+template <          class ..._s>	XTAL_TYP_(ask)          epitropic_q	=          epitropic<_s...>::value;
+template <          class ..._s>	XTAL_TYP_(ask)         isomorphic_q	=         isomorphic<_s...>::value;
+template <          class ..._s>	XTAL_TYP_(ask)         epimorphic_q	=         epimorphic<_s...>::value;
 
-template <          class ..._s>	XTAL_TYP_(new)         isomorphic ;
-template <          class ..._s>	XTAL_TYP_(new)         epimorphic ;
-template <          class ..._s>	XTAL_TYP_(new)         isomorphic :     isotropic<   _s...>{}  ;
-template <          class ..._s>	XTAL_TYP_(new)         epimorphic :     epitropic<   _s...>{}  ;
-template <          class ..._s>	XTAL_TYP_(ask)         isomorphic_q	=  isomorphic<   _s...>{}();
-template <          class ..._s>	XTAL_TYP_(ask)         epimorphic_q	=  epimorphic<   _s...>{}();
-
-template <          class ..._s>	XTAL_TYP_(let)          isotropic_t	=   isotropic<   _s...>;
-template <          class ..._s>	XTAL_TYP_(let)          epitropic_t	=   epitropic<   _s...>;
-template <          class ..._s>	XTAL_TYP_(let)         isomorphic_t	=  isomorphic<   _s...>;
-template <          class ..._s>	XTAL_TYP_(let)         epimorphic_t	=  epimorphic<   _s...>;
+template <          class ..._s>	XTAL_TYP_(let)          isotropic_t	=          isotropic<_s...>;
+template <          class ..._s>	XTAL_TYP_(let)          epitropic_t	=          epitropic<_s...>;
+template <          class ..._s>	XTAL_TYP_(let)         isomorphic_t	=         isomorphic<_s...>;
+template <          class ..._s>	XTAL_TYP_(let)         epimorphic_t	=         epimorphic<_s...>;
 
 template <class  T, class ..._s>	XTAL_TYP_(ask)               make_p	=  std::constructible_from<based_t<T>, _s...>;
 template <          class ..._s>	XTAL_TYP_(ask)               make_q	=       epitropic<_s...>{}();
@@ -107,16 +97,17 @@ template <          class ..._s>	XTAL_TYP_(ask)               none_q	=  0 == siz
 template <          auto  ..._s>	XTAL_TYP_(ask)               some_v	=  1 <= sizeof...(_s);
 template <          auto  ..._s>	XTAL_TYP_(ask)               none_v	=  0 == sizeof...(_s);
 template <auto   N             >	XTAL_TYP_(ask)               zero_v	=  N == 0;
-template <class  T             >	XTAL_TYP_(ask)               void_q	=  not requires {typename T; typename std::void_t<decltype(sizeof(T))>;};
+template <class  T             >	XTAL_TYP_(ask)               void_q	=  not xtd::concrete<T>;
 
 template <auto   N             >	XTAL_TYP_(ask)         incomplete_v	=  N == 0;
 template <auto   N             >	XTAL_TYP_(ask)           complete_v	=  N != 0;
-template <class  T             >	XTAL_TYP_(ask)         incomplete_q	=  not requires {typename T; typename std::void_t<decltype(sizeof(T))>;};
-template <class  T             >	XTAL_TYP_(ask)           complete_q	=  not incomplete_q<T>;
-template <          class ..._s>	XTAL_TYP_(new)           complete              {class type  { };};
-template <class  T, class ..._s>	XTAL_TYP_(new)           complete<T, _s...>    {using type = T ;};
-template <void_q T, class ..._s>	XTAL_TYP_(new)           complete<T, _s...>  : complete<_s...> {};
-template <          class ..._s>	XTAL_TYP_(let)           complete_t	= typename complete<_s...>::type;
+template <class  T             >	XTAL_TYP_(ask)         incomplete_q	=  not xtd::concrete<T>;
+template <class  T             >	XTAL_TYP_(ask)           complete_q	=      xtd::concrete<T>;
+
+template <                class ..._s>	XTAL_TYP_(new)     complete                                 {class type  { };};
+template <  complete_q T, class ..._s>	XTAL_TYP_(new)     complete<T                   , _s...>    {using type = T ;};
+template <incomplete_q T, class ..._s>	XTAL_TYP_(new)     complete<T                   , _s...>  : complete<_s...> {};
+template <                class ..._s>	XTAL_TYP_(let)     complete_t	= typename complete<_s...>::type;
 
 template <auto   N, auto  ..._s>	XTAL_TYP_(ask)                 in_v	=  (none_v<_s...>? complete_v<N>: (...or same_v<N, _s>));
 template <class  T, class ..._s>	XTAL_TYP_(ask)                 in_q	=  (none_q<_s...>? complete_q<T>: (...or same_q<T, _s>));
@@ -127,11 +118,7 @@ template <          class ..._s>	XTAL_TYP_(ask)             common_q	=  some_q<_
 template <          class ..._s>	XTAL_TYP_(let)             common_t	=  typename std::conditional_t<common_q<_s...>,  std::common_type<_s...>, std::type_identity<void>>::type;
 
 template <          class ..._s>	XTAL_TYP_(let)             either_t	=  std::variant<based_t<_s>...>;
-template <class  T, class ..._s>	XTAL_TYP_(ask)             either_q	=  xtd::fungible_with<T, either_t<_s...>>;
-
-template <class  T             >	XTAL_TYP_(ask)             atomic_q	=  complete_q<T> and xtd::trivial<based_t<T>>;
-template <class  T             >	XTAL_TYP_(ask)          molecular_q	=  complete_q<T> and xtd::nominal<based_t<T>>;
-template <class  T             >	XTAL_TYP_(ask)       submolecular_q	=  atomic_q<T> or (molecular_q<T> and std::is_standard_layout_v<based_t<T>>);
+template <class  T, class ..._s>	XTAL_TYP_(ask)             either_q	=  xtd::same_cast_as<T, either_t<_s...>>;
 
 template <class  F, class ..._s>	XTAL_TYP_(let)             return_t	=  std::invoke_result_t<F, _s...>;
 template <class  F, class ..._s>	XTAL_TYP_(ask)         applicable_p	=  std::invocable      <F, _s...>;
@@ -169,7 +156,7 @@ template <class      T         >	XTAL_TYP_(ask)  cardinal_variable_q	=  std::   
 template <class      T         >	XTAL_TYP_(ask)   ordinal_variable_q	=  std::       signed_integral<based_t<T>>;
 template <class      T         >	XTAL_TYP_(ask)   logical_variable_q	=  std::       same_as<bool  , based_t<T>>;
 template <class      T         >	XTAL_TYP_(ask)      real_variable_q	=  std::        floating_point<based_t<T>>;
-template <class      T         >	XTAL_TYP_(ask)   complex_variable_q	=  xtd::fungible_with<T, std::complex<XTAL_ALL_(abs(XTAL_ANY_(T)))>>;
+template <class      T         >	XTAL_TYP_(ask)   complex_variable_q	=  xtd::same_cast_as<T, std::complex<XTAL_ALL_(abs(XTAL_ANY_(T)))>>;
 template <class      T         >	XTAL_TYP_(ask)   simplex_variable_q	=  integral_variable_q<T> or    real_variable_q<T>;
 template <class      T         >	XTAL_TYP_(ask)   numeric_variable_q	=   complex_variable_q<T> or simplex_variable_q<T>;
 
@@ -427,7 +414,7 @@ template <class  T             >	XTAL_TYP_(let)            counted_t =  typename
 template <class  T             >	XTAL_TYP_(let)            counter_t =  typename  counter<T>::type;
 
 template <class  U, class  V=U >	XTAL_TYP_(let)           interval_t	=  xtd::ranges::iota_view<std::remove_reference_t<U>, std::remove_reference_t<V>>;
-template <class  T             >	XTAL_TYP_(ask)           interval_q	=  xtd::fungible_with<T, interval_t<iteratee_t<T>>>;
+template <class  T             >	XTAL_TYP_(ask)           interval_q	=  xtd::same_cast_as<T, interval_t<iteratee_t<T>>>;
 
 template <class  T             >	XTAL_TYP_(ask)           iterable_q	=  requires (T &t) {t.begin();          };
 template <class  T             >	XTAL_TYP_(ask)           iterated_q	=  requires (T &t) {t.begin(); t.size();};
@@ -436,12 +423,12 @@ template <class  T             >	XTAL_TYP_(ask)           iteratee_q	=  true;
 template <class  T             >	XTAL_TYP_(ask)           sentinel_q	=  iterator_q<T>;
 template <class  T             >	XTAL_TYP_(ask)           distance_q	=  requires (T t) {{t - t} -> integral_variable_q;};
 template <class  T             >	XTAL_TYP_(ask)            counter_q	=  integral_variable_q<T>;
-template <class  T             >	XTAL_TYP_(ask)            counted_q	=  iterated_q<T> and std::convertible_to<T, interval_t<std::remove_reference_t<iteratee_t<T>>>>;
+template <class  T             >	XTAL_TYP_(ask)            counted_q	=  counter_q<iteratee_t<T>> and std::convertible_to<T, interval_t<std::remove_reference_t<iteratee_t<T>>>>;
 
 template <class  T             >	XTAL_TYP_(let)         deiteratee_t	=  std::    remove_reference_t<iteratee_t<T>>;
 template <class  T             >	XTAL_TYP_(let)         reiteratee_t	=  std::add_lvalue_reference_t<iteratee_t<T>>;
 template <class  T             >	XTAL_TYP_(let)         reiterated_t	=  xtd::ranges::subrange<iterator_t<T>, sentinel_t<T>>;
-template <class  T             >	XTAL_TYP_(ask)         reiterated_q	=  xtd::fungible_with<T, reiterated_t<T>>;
+template <class  T             >	XTAL_TYP_(ask)         reiterated_q	=  iterable_q<T> and xtd::same_cast_as<T, reiterated_t<T>>;
 
 template <class  T             >	XTAL_TYP_(ask)       sequentiable_q	=  iterable_q<T> and not indexed_q<T>;
 template <class  T             >	XTAL_TYP_(ask)       sequentiator_q	=  iterator_q<T> and not requires (T t) {t + 1;};

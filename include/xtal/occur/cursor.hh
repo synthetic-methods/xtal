@@ -44,8 +44,8 @@ concept cursor_q = bond::tagged_as_p<cursor, Ts...> ;
 /*!
 \brief  	Tracks the logical progression of contiguous block-based `processor`s.
 */
-template <incomplete_q T>
-struct cursor<T>
+template <class T>
+struct cursed//<T>
 {
 	using superkind = bond::tag<cursor>;
 
@@ -126,7 +126,7 @@ struct cursor<T>
 			if (s == t) {
 				return 1;
 			}
-			else if constexpr (xtd::fungible_with<T, decltype(t)>) {
+			else if constexpr (xtd::same_cast_as<T, decltype(t)>) {
 				s = t;
 				return 0;
 			}
@@ -148,7 +148,7 @@ template <counter_q V>
 struct cursor<V>
 {
 	template <class T>
-	using holokind = bond::compose<cursor<T>, resize<V>, restep<V>>;
+	using holokind = bond::compose<cursed<T>, resize<V>, restep<V>>;
 
 	template <class S>
 	class subtype : public bond::compose_s<S, holokind<subtype<S>>>
@@ -202,7 +202,9 @@ struct cursor<V>
 
 ////////////////////////////////////////////////////////////////////////////////
 
+//\
 template <counted_q U>
+template <iterable_q U>
 struct cursor<U>
 {
 private:
@@ -210,7 +212,7 @@ private:
 
 public:
 	template <class T>
-	using holokind = bond::compose<cursor<T>, review<U>, restep<V>>;
+	using holokind = bond::compose<cursed<T>, review<U>, restep<V>>;
 
 	template <class S>
 	class subtype : public bond::compose_s<S, holokind<subtype<S>>>

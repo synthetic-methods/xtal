@@ -175,20 +175,20 @@ noexcept -> decltype(auto)
 
 template <class U>
 XTAL_VAL_(return,inline,let)
-transpack_f(size_type index, size_type limit, indexed_q auto &&table)
+transpack_f(size_type limit, size_type index, indexed_q auto &&table)
 noexcept -> auto
 requires requires {{**table} ->      same_q<U>;}
 {
-	return std::span(point_f(XTAL_REF_(table)[index]), limit);
+	return std::span(&table[0][index*limit], limit);
 }
 template <class U>
 XTAL_VAL_(return,inline,let)
-transpack_f(size_type index, size_type limit, indexed_q auto &&table)
+transpack_f(size_type limit, size_type index, indexed_q auto &&table)
 noexcept -> auto
 requires requires {{**table} -> different_q<U>;}
 {
 	return [&]<auto ...I> (bond::seek_in_t<I...>)
-	XTAL_0FN_(to) (constructive_f<U>(std::span(point_f(table[I], index), limit)...))
+	XTAL_0FN_(to) (constructive_f<U>(std::span(&table[I][index*limit], limit)...))
 		(bond::seek_to_t<fluid_shaped<U>::extent()>{});
 }
 template <class U>
@@ -196,7 +196,7 @@ XTAL_VAL_(return,inline,let)
 transpack_f(size_type limit, indexed_q auto &&table)
 noexcept -> decltype(auto)
 {
-	return transpack_f<U>(0U, limit, XTAL_REF_(table));
+	return transpack_f<U>(limit, 0U, XTAL_REF_(table));
 }
 template <class U>
 XTAL_VAL_(return,inline,let)
@@ -217,6 +217,30 @@ template <class ...Ts> concept tupack_q = pack_q     <Ts...> and (...and same_q<
 
 
 ////////////////////////////////////////////////////////////////////////////////
+
+template <size_type N>
+struct pack_common
+{
+	template <class T, int ...Is>
+	XTAL_VAL_(set) subtype_function(seek_in_t<Is...>) ->
+		pack_t<compose_s<pack_item_t<T, Is>, pack_common<N - 1>>...>;
+
+	template <class T>
+	XTAL_TYP_(set) subtype = decltype(subtype_function<T>(seek_to_t<pack_size_v<T>>{}));
+
+};
+template <>
+struct pack_common<0>
+{
+	template <class T, int ...Is>
+	XTAL_VAL_(set) subtype_function(seek_in_t<Is...>) ->
+		common_t<pack_item_t<T, Is>...>;
+
+	template <class T>
+	XTAL_TYP_(set) subtype = decltype(subtype_function<T>(seek_to_t<pack_size_v<T>>{}));
+
+};
+
 
 ///////////////////////////////////////////////////////////////////////////////
 }/////////////////////////////////////////////////////////////////////////////

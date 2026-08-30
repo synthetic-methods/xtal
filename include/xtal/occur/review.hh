@@ -11,20 +11,19 @@ namespace xtal::occur
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-template <class ..._s> struct   review;
-template <class ..._s> using    review_t = confined_t<review<_s...>, bond::tag<review>>;
-template <class ..._s> concept  review_q = bond::tagged_as_p<review, _s...>;
+template <class ..._s>	XTAL_TYP_(new) review;
+template <class ..._s>	XTAL_TYP_(let) review_t = confined_t<review<_s...>, bond::tag<review>>;
+template <class ..._s>	XTAL_TYP_(ask) review_q = bond::tagged_as_p<review, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
 XTAL_VAL_(let) review_f = []<class ...Us> (Us &&...us)
-XTAL_0FN_(to) (review_t<based_t<Us>...>(XTAL_REF_(us)...));
-
+XTAL_0FN_(to) (review_t<XTAL_NOM_(Us)...>(XTAL_REF_(us)...));
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <class W>
+template <class W> requires in_v<1, reiterated_q<W>, counted_q<W>>
 struct review<W>
 {
 	using superkind = confer<W>;
@@ -40,7 +39,7 @@ struct review<W>
 		using S_::self;
 		using S_::head;
 
-		XTAL_FN1_(go) (XTAL_VAL_(return,inline,get) view, [] (auto &&o, auto &&...oo)
+		XTAL_FN4_(then) (subtype, XTAL_VAL_(return,inline,get) view, [] (auto &&o, auto &&...oo)
 		XTAL_0FN_(to) (XTAL_REF_(o).head(XTAL_REF_(oo)...)))
 
 		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get)
@@ -49,6 +48,9 @@ struct review<W>
 
 	};
 };
+template <class W> requires un_v<1, reiterated_q<W>, counted_q<W>>
+struct review<W> : review<reiterated_t<W>>
+{};
 
 
 ///////////////////////////////////////////////////////////////////////////////

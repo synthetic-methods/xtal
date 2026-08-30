@@ -4,5 +4,6 @@
 #include "./resize.hh"
 #include "./restep.hh"
 #include "./review.hh"
+#include "./revise.hh"
 #include "./rewind.hh"
 #include "./stage.hh"

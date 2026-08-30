@@ -43,6 +43,8 @@ struct differential
 
 	public:// CONSTRUCT
 		using S_::S_;
+		using V_ = typename S_::scale_type;
+		using U_ = typename S_::value_type;
 
 		using typename S_::value_type;
 		using typename S_::scale_type;
@@ -51,6 +53,26 @@ struct differential
 		using S_::size;
 		using S_::self;
 		using S_::twin;
+
+		template <int N_del>
+		XTAL_VAL_(inline,let)
+		grade(auto &&x)
+		noexcept -> T &
+		requires in_v<2, size>
+		{
+			auto  &s   = self();
+			get<1>(s)  = XTAL_REF_(x) - get<0>(s);
+			get<1>(s) *= bond::fit<V_>::ratio_f(1, N_del);
+			return s;
+		}
+		template <int N_del>
+		XTAL_VAL_(inline,let)
+		graded(auto &&x)
+		noexcept -> T
+		requires in_v<2, size>
+		{
+			return twin().grade(XTAL_REF_(x));
+		}
 
 	public:// OPERATE
 

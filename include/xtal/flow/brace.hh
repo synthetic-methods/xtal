@@ -1,7 +1,7 @@
 #pragma once
 #include "./any.hh"
 
-#include "../cell/bundle.hh"
+#include "../cell/brace.hh"
 
 
 
@@ -18,27 +18,27 @@ Ties `Xs...` together to facilitate distributive flow.
 Internalized by `process` as `binding`,
 allowing message distribution over bound arguments.
 */
-template <class ...Xs> struct   bundle;
-template <class ...Xs> using    bundle_t = confined_t<bundle<Xs...>>;
-template <class ..._s> concept  bundle_q = bond::tagged_as_p<bundle, _s...>;
+template <class ...Xs> struct   brace;
+template <class ...Xs> using    brace_t = confined_t<brace<Xs...>>;
+template <class ..._s> concept  brace_q = bond::tagged_as_p<brace, _s...>;
 
 //////////////////////////////////////////////////////////////////////////////////
 
-XTAL_VAL_(let) bundle_f = []<class ...Xs> (Xs &&...xs)
+XTAL_VAL_(let) brace_f = []<class ...Xs> (Xs &&...xs)
 XTAL_0FN -> decltype(auto) {
 	XTAL_IF0
-	XTAL_0IF (un_v<0, objective_q<Xs>...>) {return bundle_t<objective_t<Xs>...>{            XTAL_REF_(xs) ...};}
-	XTAL_0IF (in_v<0, objective_q<Xs>...>) {return bundle_t<objective_t<Xs>...>{objective_f(XTAL_REF_(xs))...};}
+	XTAL_0IF (un_v<0, objective_q<Xs>...>) {return brace_t<objective_t<Xs>...>{            XTAL_REF_(xs) ...};}
+	XTAL_0IF (in_v<0, objective_q<Xs>...>) {return brace_t<objective_t<Xs>...>{objective_f(XTAL_REF_(xs))...};}
 };
 
 
 //////////////////////////////////////////////////////////////////////////////////
 
 template <class ...Xs>
-struct bundle
+struct brace
 {
-	using superkind = bond::compose<bond::tag<bundle>
-	,	cell::bundle<Xs...>
+	using superkind = bond::compose<bond::tag<brace>
+	,	cell::brace<Xs...>
 	>;
 	template <class S>
 	class subtype : public bond::compose_s<S, superkind>

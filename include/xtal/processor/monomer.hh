@@ -15,8 +15,7 @@ namespace xtal::processor
 \ingroup XTAL_processor_monomer
 \brief   Provides both stateful and stateless rendering for the captured `processor`.
 
-The provided configuration `As...` must include a `defer`red `process(?:or)?`,
-and extends on the default configuration including `scheme::stated<>`.
+The provided configuration `As...` must include a `defer`red `process(?:or)?`.
 
 If `As...` includes `scheme::stored`,
 the inner `binding` will maintain local storage,
@@ -48,7 +47,7 @@ struct monomer<_, As...>
 template <  complete_q U, typename ...As>
 struct monomer<U, As...>
 {
-	using superkind = confer<U, As..., scheme::stated<>>;
+	using superkind = confer<U, As...>;
 
 	template <class S>
 	class subtype : public bond::compose_s<S, superkind>
@@ -111,7 +110,7 @@ struct monomer<U, As...>
 				:	subtype{R_::method(XTAL_REF_(xs)...), XTAL_REF_(t), XTAL_REF_(xs)...}
 				{}
 				/*!
-				\brief  	Binds `Xs...` to the supplied `processor` instance, initializing `state` with `f`.
+				\brief  	Binds `Xs...` to the supplied `processor` instance, initializing `stock` with `f`.
 				*/
 				XTAL_VAL_(new,explicit)
 				subtype(auto &&f, same_q<T_> auto &&t, same_q<Xs> auto &&...xs)
@@ -122,20 +121,20 @@ struct monomer<U, As...>
 			public:// ACCESS
 
 				/*!
-				\brief  	Accessor for the underlying state.
+				\brief  	Accessor for the underlying stock.
 				*/
 				XTAL_FN2_(to) (XTAL_VAL_(return,inline,get)
-				state(auto &&...oo),
+				stock(auto &&...oo),
 					R_::template head<Y_result>(XTAL_REF_(oo)...))
 
 			public:// OPERATE
 
 				/*!
-				\brief  	Returns the current `state()`.
+				\brief  	Returns the current `stock()`.
 				*/
 				XTAL_FN2_(to) (template <auto ...>
 				XTAL_VAL_(return,inline,let)
-				method(), state())
+				method(), stock())
 
 			public:// FLOW
 				/*!
@@ -149,32 +148,30 @@ struct monomer<U, As...>
 					return R_::template flux<N_ion>(XTAL_REF_(oo)...);
 				}
 				/*!
-				\brief  	Refreshes the current state when the `arguments` have changed.
+				\brief  	Refreshes the current stock when the `arguments` have changed.
 				*/
 				template <signed N_ion> requires in_v<N_ion, -1>
 				XTAL_VAL_(return,inline,let)
 				flux(occur::cursor_q auto &&cur, auto &&...oo)
 				noexcept -> signed
 				{
-					return [this] XTAL_1FN_(and) ((void) state(R_::method()), 0)
+					return [this] XTAL_1FN_(and) ((void) stock(R_::method()), 0)
 						(R_::template flux<N_ion>(XTAL_REF_(cur), XTAL_REF_(oo)...));
 				}
 
 			};
 		};
-		template <class ...Xs> requires scheme::stated_q<S_> and scheme::stored_q<S_>
+		template <class ...Xs> requires scheme::stored_q<S_>
 		struct binding<Xs...>
 		{
 		private:
 			using Y_result = return_t<T_, return_t<Xs>...>;
 			using Y_return = deiteratee_t<Y_result>;
 
-			using U_store  = typename S_::template store_t<Y_return>;
-			using U_state  = typename S_::template state_t<U_store >;
-
-			static constexpr int N_share = bond::seek_truth_v<_detail::recollection_p<Xs, U_state>...>;
-
-			using superkind = bond::compose<scheme::stowed<U_state, U_store>, F_<Xs...>>;
+			using superkind = bond::compose<void
+			,	occur::revise<typename S_::template store_t<Y_return>>
+			,	F_<Xs...>
+			>;
 
 		public:
 			template <class R>
@@ -188,18 +185,18 @@ struct monomer<U, As...>
 
 			public:// ACCESS
 				using R_::self;
-				using R_::state;
-				using R_::store;
+				using R_::stock; using typename R_::stock_type;
+				using R_::store; using typename R_::store_type;
 
 			public:// OPERATE
 			//	using R_::method;
 
 				/*!
-				\brief  	Returns the current `state()`.
+				\brief  	Returns the current `stock()`.
 				*/
 				XTAL_FN2_(to) (template <auto ...>
 				XTAL_VAL_(return,inline,let)
-				method(), state())
+				method(), stock())
 
 			public:// FLOW
 				/*!
@@ -241,7 +238,7 @@ struct monomer<U, As...>
 						auto  i = point_f(u);
 						auto  n = count_f(XTAL_REF_(o));
 						XTAL_IF1_(do) (u.resize(n))
-						(void) state(i, i);//NOTE: For consistency with `vector` stores.
+						(void) stock(i, i);//NOTE: For consistency with `vector` stores.
 						return 0;
 					}
 				}
@@ -256,8 +253,8 @@ struct monomer<U, As...>
 				flux(occur::cursor_q auto &&cur, auto &&...oo)
 				noexcept -> signed
 				{
-					auto rev = occur::review_t<U_state>(store()).subview(cur.size());
-					return flux<N_ion>(XTAL_MOV_(rev), XTAL_REF_(cur), XTAL_REF_(oo)...);
+					return flux<N_ion>(occur::review_f(store()).subview(cur.size()),
+						XTAL_REF_(cur), XTAL_REF_(oo)...);
 				}
 				/*!
 				\brief  	Renders the accompanying `occur::review`.
@@ -270,7 +267,8 @@ struct monomer<U, As...>
 				flux(occur::review_q auto &&rev, occur::cursor_q auto &&cur, auto &&...oo)
 				noexcept -> signed
 				{
-					if constexpr (requires {U_state(rev);}) {(void) state(rev);}
+					if constexpr (requires {stock_type(rev);}) (void) stock(rev);
+				//	XTAL_IF1_(do) ((void) stock(rev))
 					return R_::template flux<N_ion>(XTAL_REF_(rev), XTAL_REF_(cur), XTAL_REF_(oo)...);
 				}
 
@@ -289,7 +287,7 @@ struct monomer<U, As...>
 				}
 				/*!
 				\brief  	Forwards the message to `arguments`,
-				skipping resizing wherever the current buffer is reused,
+				skipping resizing wherever the current store is reused,
 				*/
 				template <signed N_ion>
 				XTAL_VAL_(return,inline,let)
@@ -297,7 +295,7 @@ struct monomer<U, As...>
 				noexcept -> signed
 				requires in_v<1, occur::resize_q<decltype(oo)>...>
 				{
-					using I_head = ordinal_constant_t<N_share>;
+					using I_head = bond::seek_truth<_detail::recollection_p<Xs, stock_type>...>;
 					using I_path = ordinal_constant_t<-1>;
 					return R_::template flux_unrest<N_ion>(I_head{}, I_path{}, XTAL_REF_(oo)...);
 				}

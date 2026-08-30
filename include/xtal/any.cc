@@ -314,6 +314,11 @@ TAG_("any")
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
+using food_type = XTAL_NYM_(decay_value)<std::complex<double> &&>;
+static_assert(std::same_as<food_type, std::complex<double>>);
+
+auto food = XTAL_ARG_(std::complex<double>{1.0, 0.0});
+
 using namespace bond;
 
 using Ox_scale = occur::reinferred_t<class A_scale, typename bond::fit<>::alpha_type>;
@@ -340,10 +345,10 @@ struct mix
 	public:
 
 		XTAL_VAL_(return,inline,let)
-		method(auto &&...xs) const
+		method(auto const ...xs) const
 		noexcept -> auto
 		{
-			return (XTAL_REF_(xs) +...+ 0);
+			return (xs +...+ 0);
 		}
 
 	};
@@ -361,10 +366,10 @@ struct static_onset_mix
 
 		template <auto onset=0>
 		XTAL_VAL_(return,inline,let)
-		method(auto &&...xs) const
+		method(auto const ...xs) const
 		noexcept -> auto
 		{
-			return (XTAL_REF_(xs) +...+ onset);
+			return (xs +...+ onset);
 		}
 
 	};
@@ -379,10 +384,10 @@ struct dynamic_onset_mix
 	public:
 
 		XTAL_VAL_(return,inline,let)
-		method(auto &&...xs)
+		method(auto const ...xs)
 		noexcept -> auto
 		{
-			return (XTAL_REF_(xs) +...+ this->template headed<Ox_onset>());
+			return (xs +...+ this->template headed<Ox_onset>());
 		}
 
 	};
@@ -399,10 +404,10 @@ struct dynamic_term
 	public:
 
 		XTAL_VAL_(return,inline,let)
-		method(auto &&x)
+		method(auto const x)
 		noexcept -> auto
 		{
-			return XTAL_REF_(x)*this->template headed<Ox_scale>();
+			return x*this->template headed<Ox_scale>();
 		}
 
 	};

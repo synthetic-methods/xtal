@@ -35,7 +35,7 @@ XTAL_0FN_(to) (assign_s<based_t<Us>...>(XTAL_REF_(us)...));
 
 template <class U, class T>
 concept assigning_p = assign_q<T> and
-	requires {requires xtd::fungible_with<U, typename based_t<T>::tail_type>;};
+	requires {requires xtd::same_cast_as<U, typename based_t<T>::tail_type>;};
 
 template <class T, class ...Us>
 concept assigning_q = (...and assigning_p<Us, T>);

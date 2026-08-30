@@ -28,10 +28,10 @@ struct subtract
 
 		template <auto ...>
 		XTAL_VAL_(return,inline,let)
-		method(auto &&x, auto &&y) const
+		method(auto const x, auto const y) const
 		noexcept -> auto
 		{
-			return XTAL_REF_(x) - XTAL_REF_(y);
+			return x - y;
 		}
 
 	};
@@ -50,7 +50,7 @@ struct square_root
 
 		template <auto ...>
 		XTAL_VAL_(return,inline,let)
-		method(auto &&o) const
+		method(auto const o) const
 		noexcept -> auto
 		{
 			return std::sqrt(o);
@@ -72,7 +72,7 @@ struct halve
 
 		template <auto ...>
 		XTAL_VAL_(return,inline,let)
-		method(auto &&o) const
+		method(auto const o) const
 		noexcept -> auto
 		{
 			return o*0.5L;

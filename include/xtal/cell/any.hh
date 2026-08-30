@@ -155,23 +155,23 @@ struct defer
 		/*!
 		\brief  	Converts `this` to the base-type (explicit).
 		*/
-		XTAL_FN0_(go) (XTAL_VAL_(return,inline,explicit) operator U_,
+		XTAL_FN4_(that) (S_, XTAL_VAL_(return,inline,explicit) operator U_,
 			[] (auto &&o) XTAL_0FN_(to) (XTAL_REF_(o).head()))
 
 		/*!
 		\returns	The `head`-`head`.
 		*/
-		XTAL_FN0_(go) (template <class ..._s>// requires requires {S_::template head<_s...>().      head();}
+		XTAL_FN4_(that) (S_, template <class ..._s>// requires requires {S_::template head<_s...>().      head();}
 		XTAL_VAL_(return,inline,get)
-		headed, [] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).
+		headed, [] (auto &&o) XTAL_0FN_(to) (XTAL_REF_(o).
 			template head<_s...>().head()))
 
 		/*!
 		\returns	The `tail`-`head`.
 		*/
-		XTAL_FN0_(go) (template <class ..._s>// requires requires {S_::template self<_s...>().tail().head();}
+		XTAL_FN4_(that) (S_, template <class ..._s>// requires requires {S_::template self<_s...>().tail().head();}
 		XTAL_VAL_(return,inline,get)
-		tailed, [] (auto &&o) XTAL_0FN_(to) (xtd::qualify_cast<S_>(XTAL_REF_(o)).
+		tailed, [] (auto &&o) XTAL_0FN_(to) (XTAL_REF_(o).
 			template self<_s...>().tail().head()))
 
 		/*!

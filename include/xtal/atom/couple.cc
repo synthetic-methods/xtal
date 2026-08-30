@@ -16,9 +16,7 @@ static_assert(couple_q<couple_t<int[2]>, null_type[2]>);
 
 static_assert(complete_q<couple_t<float, double>>);
 
-//atic_assert(atomic_q<couple_t<float[2]>>);
-
-static_assert(xtd::fungible_with<std::array<float, 2>,
+static_assert(xtd::same_cast_as<std::array<float, 2>,
 	XTAL_ALL_(XTAL_ANY_(couple_t<float(&)[2]>)*XTAL_ANY_(couple_t<float(&)[2]>))>
 );
 
@@ -41,14 +39,14 @@ TAG_("couple")
 		using U = unsigned;
 		using V =   signed;
 
-		using U0 = couple_t<U[0] >; using _U0 = bucket_t<U[0] >;
-		using V0 = couple_t<V[0] >; using _V0 = bucket_t<V[0] >;
-		using U1 = couple_t<U[1] >; using _U1 = bucket_t<U[1] >;
-		using V1 = couple_t<V[1] >; using _V1 = bucket_t<V[1] >;
-		using U2 = couple_t<U[2] >; using _U2 = bucket_t<U[2] >;
-		using V2 = couple_t<V[2] >; using _V2 = bucket_t<V[2] >;
-		using UV = couple_t<U, V>; using _UV = bucket_t<U, V>;
-		using VU = couple_t<V, U>; using _VU = bucket_t<V, U>;
+		using U0 = couple_t<U[0] >; using _U0 = bundle_t<U[0] >;
+		using V0 = couple_t<V[0] >; using _V0 = bundle_t<V[0] >;
+		using U1 = couple_t<U[1] >; using _U1 = bundle_t<U[1] >;
+		using V1 = couple_t<V[1] >; using _V1 = bundle_t<V[1] >;
+		using U2 = couple_t<U[2] >; using _U2 = bundle_t<U[2] >;
+		using V2 = couple_t<V[2] >; using _V2 = bundle_t<V[2] >;
+		using UV = couple_t<U, V>; using _UV = bundle_t<U, V>;
+		using VU = couple_t<V, U>; using _VU = bundle_t<V, U>;
 
 		static_assert(    bond::tab_comparable_q< V1,  V1>);// `    ==` (shallow)
 		static_assert(not bond::tab_comparable_q< V1, _V1>);// `not ==` (shallow)

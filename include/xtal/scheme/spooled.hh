@@ -1,7 +1,7 @@
 #pragma once
 #include "./any.hh"
 
-#include "../atom/funnel.hh"
+#include "../atom/spool.hh"
 
 
 
@@ -11,11 +11,11 @@ namespace xtal::scheme
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 /*!
-\brief   Provides priority-queuing via `spool_t<value_type>` conforming to `atom::funnel_t<>`.
+\brief   Provides priority-queuing via `spool_t<value_type>` conforming to `atom::spool_t<>`.
 */
-template <typename ..._s> struct   spooled;
-template <typename ..._s> using    spooled_t = confined_t<spooled<_s...>>;
-template <typename ..._s> concept  spooled_q = bond::tagged_as_p<spooled, _s...>;
+template <typename ..._s>	XTAL_TYP_(new) spooled;
+template <typename ..._s>	XTAL_TYP_(let) spooled_t = confined_t<spooled<_s...>>;
+template <typename ..._s>	XTAL_TYP_(ask) spooled_q = bond::tagged_as_p<spooled, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -68,7 +68,7 @@ public:
 		\brief  	Defines a resizable spool of predetermined-capacity with the given `value_type`.
 		*/
 		template <class U>
-		using spool_t = atom::funnel_t<U[N]>;
+		using spool_t = atom::spool_t<U[N]>;
 
 	};
 	template <class S> requires (0 == N or  M == N)
@@ -83,11 +83,11 @@ public:
 		\brief  	Defines a resizable spool of  undetermined capacity with the given `value_type`.
 		*/
 		template <class U>
-		using spool_t = atom::funnel_t<U * >;
+		using spool_t = atom::spool_t<U * >;
 
 	};
 };
-template <auto N> struct spooled<null_type[N]> : spooled<extent_constant_t< N>> {};///< Provides a resizable `atom::spool_t` based on `atom::buffer_t`.
+template <auto N> struct spooled<null_type[N]> : spooled<extent_constant_t< N>> {};///< Provides a resizable `atom::spool_t` based on `atom::store_t`.
 template <      > struct spooled<            > : spooled<extent_constant_t<-1>> {};///< Provides a resizable `atom::spool_t` based on `std::vector` (default).
 
 

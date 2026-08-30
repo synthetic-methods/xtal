@@ -15,26 +15,26 @@ namespace xtal::cell
 Ties `Xs...` together as a tuple,
 materializing any `rvalue`s or atomic `lvalue`s.
 */
-template <class ...Xs> struct   bundle;
-template <class ...Xs> using    bundle_t = confined_t<bundle<Xs...>>;
-template <class ..._s> concept  bundle_q = bond::tagged_as_p<bundle, _s...>;
+template <class ...Xs> struct   brace;
+template <class ...Xs> using    brace_t = confined_t<brace<Xs...>>;
+template <class ..._s> concept  brace_q = bond::tagged_as_p<brace, _s...>;
 
 //////////////////////////////////////////////////////////////////////////////////
 
-XTAL_VAL_(let) bundle_f = []<class ...Xs> (Xs &&...xs)
+XTAL_VAL_(let) brace_f = []<class ...Xs> (Xs &&...xs)
 XTAL_0FN -> decltype(auto) {
 	XTAL_IF0
-	XTAL_0IF (un_v<0, objective_q<Xs>...>) {return bundle_t<objective_t<Xs>...>{            XTAL_REF_(xs) ...};}
-	XTAL_0IF (in_v<0, objective_q<Xs>...>) {return bundle_t<objective_t<Xs>...>{objective_f(XTAL_REF_(xs))...};}
+	XTAL_0IF (un_v<0, objective_q<Xs>...>) {return brace_t<objective_t<Xs>...>{            XTAL_REF_(xs) ...};}
+	XTAL_0IF (in_v<0, objective_q<Xs>...>) {return brace_t<objective_t<Xs>...>{objective_f(XTAL_REF_(xs))...};}
 };
 
 
 //////////////////////////////////////////////////////////////////////////////////
 
 template <class ...Xs>
-struct bundle
+struct brace
 {
-	using superkind = bond::compose<bond::tag<bundle>
+	using superkind = bond::compose<bond::tag<brace>
 	,	defer<bond::pack_t<xtd::decay_trivial_xvalue_t<Xs>...>>
 	>;
 	template <class S>
@@ -61,15 +61,15 @@ struct bundle
 		using S_::self;
 		using S_::head;
 
-		XTAL_FN0_(go) (
+		XTAL_FN4_(that) (subtype,
 		XTAL_VAL_(return,inline,get) arguments,
 			[] (auto &&o          ) XTAL_0FN_(to) (                          XTAL_REF_(o).head() ))
 
-		XTAL_FN0_(go) (template <auto f>
+		XTAL_FN4_(that) (subtype, template <auto f>
 		XTAL_VAL_(return,inline,get) arguments,
 			[] (auto &&o          ) XTAL_0FN_(to) (std::apply(          f , XTAL_REF_(o).head())))
 
-		XTAL_FN1_(go) (
+		XTAL_FN4_(then) (subtype,
 		XTAL_VAL_(return,inline,get) arguments,
 			[] (auto &&o, auto &&f) XTAL_0FN_(to) (std::apply(XTAL_REF_(f), XTAL_REF_(o).head())))
 

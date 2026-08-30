@@ -37,7 +37,7 @@ struct define
 		\brief  	Provides the scheduling adaptor for messages of the form `flow::cue_s<Ys...>`.
 		
 		Messages matching `flux(flow::cue_s<Ys...>)` (or its expansion)
-		are intercepted, rebundled, and forwarded directly to `self().fuse(flow::cue_s<Ys...>)`.
+		are intercepted, rebraced, and forwarded directly to `self().fuse(flow::cue_s<Ys...>)`.
 		*/
 		template <class ...Ys>
 		struct suspend

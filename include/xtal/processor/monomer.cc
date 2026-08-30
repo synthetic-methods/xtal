@@ -23,7 +23,7 @@ void monomer_zipping()
 	unsigned constexpr U_size = 2;
 
 	//\
-	using U_data  =  atom::bucket_t<U_datum[U_size]>;
+	using U_data  =  atom::bundle_t<U_datum[U_size]>;
 	using U_data  =  std::complex<U_datum>;
 //	using U_resize = occur::resize_t<>;
 //	using U_cursor = occur::cursor_t<>;
@@ -55,7 +55,7 @@ void monomer_lifting()
 	using T_alpha = typename bond::fit<>::alpha_type;
 
 	T_sigma constexpr N_size = 5;
-	using U_data   =  atom::bucket_t<T_alpha[N_size]>;
+	using U_data   =  atom::bundle_t<T_alpha[N_size]>;
 	using U_resize = occur::resize_t<>;
 	using U_cursor = occur::cursor_t<>;
 
@@ -161,8 +161,8 @@ void monomer_provision__provisioning()
 	using provide = scheme::stored<extent_constant_t<0x20>>;
 
 	using U_store = typename confined_t<provide>::template store_t<T_alpha>;
-	using U_state  = reiterated_t<U_store>;
-	using U_review = occur::review_t<U_state>;
+	using U_stock  = reiterated_t<U_store>;
+	using U_review = occur::review_t<U_stock>;
 	using U_resize = occur::resize_t<>;
 	using U_cursor = occur::cursor_t<>;
 

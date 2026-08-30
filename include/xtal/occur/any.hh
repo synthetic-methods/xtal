@@ -77,9 +77,8 @@ struct define
 
 			public:// ACCESS
 
-				XTAL_FN0_(go) (XTAL_VAL_(return,inline,implicit) operator U_,
-					[] (auto &&o) XTAL_0FN_(to)
-						(xtd::qualify_cast<R_>(XTAL_REF_(o)).head()))
+				XTAL_FN4_(that) (R_, XTAL_VAL_(return,inline,implicit) operator U_,
+					[] (auto &&o) XTAL_0FN_(to) (XTAL_REF_(o).head()))
 
 			public:// FLOW
 
@@ -257,12 +256,26 @@ struct define
 
 			public:// OPERATE
 
+				/*/
+				XTAL_FN2_(this) (R_, template <auto ...Ns>
+				XTAL_VAL_(return,inline,let)
+				method, method_f)
+
+				template <auto ...Ns>
+				XTAL_VAL_(return,inline,set)
+				method_f(auto &r_, auto &&...oo)
+				noexcept -> decltype(auto)
+				requires
+				XTAL_TRY_(to) (r_.template method<Ns...>
+					(r_.template headed<T>(), XTAL_REF_(oo)...))
+				/*/
 				XTAL_FN2_(do) (template <auto ...Ns>
 				XTAL_VAL_(return,inline,let)
 				method(auto &&...oo),
 				noexcept -> decltype(auto)
 				requires XTAL_TRY_(to) (xtd::qualify_cast<R_>(*this).template method<Ns...>
 					(xtd::qualify_cast<R_>(*this).template headed<T>(), XTAL_REF_(oo)...)))
+				/***/
 
 			};
 		};

@@ -44,9 +44,6 @@ using _retail::     epitropic_q;///< `Ts` are interconvertible modulo qualifiers
 using _retail::    isomorphic_q;///< `Ts` are `isotropic` or `isotropic<value_type>`.
 using _retail::    epimorphic_q;///< `Ts` are `epitropic` or `epitropic<value_type>`.
 
-using _retail::      fungible_q;///< `T` and `Ts...` are     related by inheritance.
-using _retail::    infungible_q;///< `T` and `Ts...` are not related by inheritance.
-
 using _retail::          some_q;///< `1 <= sizeof...(Ts)`
 using _retail::          none_q;///< `0 == sizeof...(Ts)`
 using _retail::          some_v;///< `1 <= sizeof...(Ns)`
@@ -66,10 +63,6 @@ template <          class ..._s>	XTAL_TYP_(ask)            unbased_q	= (some_q<_
 template <          class ..._s>	XTAL_TYP_(let)           complete_t	=                          _retail::     complete_t<_s...>;
 template <          class ..._s>	XTAL_TYP_(ask)           complete_q	= (some_q<_s...> and...and _retail::     complete_q<_s   >);
 template <          class ..._s>	XTAL_TYP_(ask)         incomplete_q	= (some_q<_s...> and...and _retail::   incomplete_q<_s   >) or  none_q<_s...>;
-
-template <          class ..._s>	XTAL_TYP_(ask)             atomic_q	= (some_q<_s...> and...and _retail::       atomic_q<_s   >);
-template <          class ..._s>	XTAL_TYP_(ask)          molecular_q	= (some_q<_s...> and...and _retail::    molecular_q<_s   >);
-template <          class ..._s>	XTAL_TYP_(ask)       submolecular_q	= (some_q<_s...> and...and _retail:: submolecular_q<_s   >);
 
 using _retail::     different_v;///< `Ns...` are different values.
 using _retail::          same_v;///< `Ns...` are identical values.
@@ -381,28 +374,24 @@ XTAL_VAL_(return,inline,let)
 point_f(T &&t, int const n_dt=0)
 noexcept -> auto
 {
-	if constexpr (iterator_q<std::decay_t<T>>) {
+	XTAL_IF0
+	XTAL_0IF (iterator_q<std::decay_t<T>>) {
 		return xtd::ranges::next(XTAL_REF_(t), N_dt + n_dt);
 	}
-	else {
-		XTAL_IF0
-		XTAL_0IF (0 <= N_dt) {return    point_f<N_dt>(XTAL_REF_(t).begin(), n_dt);}
-		XTAL_0IF (N_dt <  0) {return    point_f<N_dt>(XTAL_REF_(t).  end(), n_dt);}
-	}
+	XTAL_0IF (N_dt <    0) {return point_f<N_dt>(XTAL_REF_(t).  end(), n_dt);}
+	XTAL_0IF_(else)        {return point_f<N_dt>(XTAL_REF_(t).begin(), n_dt);}
 }
 template <int N_dt=0, class T>
 XTAL_VAL_(return,inline,let)
 endpoint_f(T &&t, int const n_dt=0)
 noexcept -> auto
 {
-	if constexpr (iterator_q<std::decay_t<T>>) {
+	XTAL_IF0
+	XTAL_0IF (iterator_q<std::decay_t<T>>) {
 		return xtd::ranges::prev(XTAL_REF_(t), N_dt + n_dt);
 	}
-	else {
-		XTAL_IF0
-		XTAL_0IF (0 <= N_dt) {return endpoint_f<N_dt>(XTAL_REF_(t).  end(), n_dt);}
-		XTAL_0IF (N_dt <  0) {return endpoint_f<N_dt>(XTAL_REF_(t).begin(), n_dt);}
-	}
+	XTAL_0IF (0 <=    N_dt) {return point_f<N_dt>(XTAL_REF_(t).  end(), n_dt);}
+	XTAL_0IF_(else)         {return point_f<N_dt>(XTAL_REF_(t).begin(), n_dt);}
 }
 /*!
 \returns
@@ -453,7 +442,7 @@ template <class      T >	XTAL_VAL_(return,inline,let) counter_f(T &&t)      noex
 The `any_view` type-erased form of `y`.
 */
 XTAL_VAL_(return,inline,let)
-derange_f(iterable_q auto &&t)
+rearrange_f(iterable_q auto &&t)
 noexcept -> auto
 {
 	using      T  = XTAL_ALL_(t);
@@ -462,7 +451,7 @@ noexcept -> auto
 	return T_{XTAL_REF_(t)}|XTAL_MOV_(n_);
 }
 template <iterable_q T>
-using derange_t = XTAL_ALL_(derange_f(XTAL_ANY_(T)));
+using rearrange_t = XTAL_ALL_(rearrange_f(XTAL_ANY_(T)));
 
 /*!
 \returns The result of zipping `...xs` with `f(...)`.
@@ -475,8 +464,12 @@ template <auto  f, class ...Xs>	                                 XTAL_VAL_(inlin
 /*!
 \returns The result of zipping `...xs` with `F{...}`.
 */
-template <  complete_q F, class ...Xs>	XTAL_VAL_(inline,let) constructive_f(Xs &&...xs) noexcept -> decltype(auto) {return applicative_f([] XTAL_1FN_(make) (F), XTAL_REF_(xs)...);}
-template <incomplete_q F, class ...Xs>	XTAL_VAL_(inline,let) constructive_f(Xs &&...xs) noexcept -> decltype(auto) {return               xtd::ranges::views::zip(XTAL_REF_(xs)...);}
+template <   complete_q F, class ...Xs> requires un_v<xtd::tuple_or_pair<F>>	XTAL_VAL_(inline,let) constructive_f(Xs &&...xs) noexcept -> decltype(auto) {return applicative_f([] XTAL_1FN_(make) (F), XTAL_REF_(xs)...);}
+template <   complete_q F, class ...Xs> requires in_v<xtd::tuple_or_pair<F>>	XTAL_VAL_(inline,let) constructive_f(Xs &&...xs) noexcept -> decltype(auto) {return               xtd::ranges::views::zip(XTAL_REF_(xs)...);}
+template < incomplete_q F, class ...Xs>                                    	XTAL_VAL_(inline,let) constructive_f(Xs &&...xs) noexcept -> decltype(auto) {return               xtd::ranges::views::zip(XTAL_REF_(xs)...);}
+
+//template <   complete_q F, class ...Xs>	XTAL_VAL_(inline,let) constructive_f(Xs &&...xs) noexcept -> decltype(auto) {return applicative_f([] XTAL_1FN_(make) (F), XTAL_REF_(xs)...);}
+//template < incomplete_q F, class ...Xs>	XTAL_VAL_(inline,let) constructive_f(Xs &&...xs) noexcept -> decltype(auto) {return               xtd::ranges::views::zip(XTAL_REF_(xs)...);}
 
 
 ////////////////////////////////////////////////////////////////////////////////

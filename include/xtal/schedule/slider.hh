@@ -178,11 +178,11 @@ struct slider
 				noexcept -> void
 				{
 					if (t0 < t1) {
-						auto const i0 = E_ramp(t0 + 1);
-						auto const x0 = U_ramp(std::prev(u_pipe.scan(i0))->tail()) (0);
-						auto const x_ = x1 - x0;
-						auto const t_ = t1 - t0;
-						enqueue(t0, x0, x_/XTAL_ALL_(x_){t_});
+						auto   const i0 = E_ramp(t0 + 1);
+						auto   const x0 = U_ramp(std::prev(u_pipe.find(i0))->tail()) (0);
+						U_hold const x_(x1 - x0);
+						U_hold const t_(t1 - t0);
+						enqueue(t0, x0, x_/t_);
 					}
 					enqueue(t1, XTAL_REF_(x1));
 				}

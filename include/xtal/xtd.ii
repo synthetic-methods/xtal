@@ -47,17 +47,23 @@ XTAL_VAL_(let) take_exactly = [] XTAL_1FN_(call) (take);
 
 ////////////////////////////////////////////////////////////////////////////////
 
+template <class T, class S=T>
+XTAL_TYP_(ask)
+bit_case =   sizeof(S) == sizeof(T)
+and std::is_trivially_copyable_v<T>
+and std::is_trivially_copyable_v<S>;
+
+template <class T>
+XTAL_VAL_(let)
+bit_cast = [] (bit_case<T> auto s)
+XTAL_0FN_(to) (__builtin_bit_cast(T, s));// `constexpr`!
+
 XTAL_VAL_(return,inline,let)
 sqr(auto const &o)
 noexcept -> auto
 {
 	return o*o;
 }
-
-template <class T>
-XTAL_VAL_(let)
-bit_cast = [] (auto s)
-XTAL_0FN_(to) (__builtin_bit_cast(T, s));// `constexpr`!
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -66,69 +72,78 @@ XTAL_0FN_(to) (__builtin_bit_cast(T, s));// `constexpr`!
 using  size_t = std::make_unsigned_t<std::size_t>;
 using ssize_t = std::  make_signed_t<std::size_t>;
 
-template <auto  N              > XTAL_TYP_(let)  constant     = std::integral_constant<decltype(N), N>;
-template <         auto  ...Ns > XTAL_TYP_(let)  constants    = std::integer_sequence<std::common_type_t<decltype(Ns)...>, Ns...>;
-template <class T              > XTAL_TYP_(new)  size_of      : constant<sizeof(std::remove_cvref_t<T>)> {};
-template <                     > XTAL_TYP_(new)  size_of<void>: constant<size_t(                    0 )> {};
-template <class T              > XTAL_VAL_(let)  size_of_v    = size_of<T>{}();
+template <auto  N                       > XTAL_TYP_(let)              constant             = std::integral_constant<decltype(N), N>;
+template <                  auto  ...Ns > XTAL_TYP_(let)              constants            = std::integer_sequence<std::common_type_t<decltype(Ns)...>, Ns...>;
+template <class T                       > XTAL_TYP_(new)              size_of              : constant<sizeof(std::remove_cvref_t<T>)> {};
+template <                              > XTAL_TYP_(new)              size_of<void>        : constant<size_t(                    0 )> {};
 
-template <                  class ..._s >	XTAL_TYP_(new)     is_fungible_with              : std:: true_type {};
-template <                  class ..._s >	XTAL_TYP_(new)     is_equivalent_to              : std:: true_type {};
-template <                  class ..._s >	XTAL_TYP_(new)      is_identical_to              : std:: true_type {};
+template <class T                       >	XTAL_TYP_(new)     is_tuple_or_pair                    : std::false_type {};
+template <                  class ...Us >	XTAL_TYP_(new)     is_tuple_or_pair<std::pair <Us...>> : std:: true_type {};
+template <                  class ...Us >	XTAL_TYP_(new)     is_tuple_or_pair<std::tuple<Us...>> : std:: true_type {};
+template <                  class ...Ts >	XTAL_TYP_(ask)        tuple_or_pair                    = (...and is_tuple_or_pair<Ts>::value);
+
 template <                  class ..._s >	XTAL_TYP_(new)      is_derived_from              : std:: true_type {};
-template <                  class ..._s >	XTAL_TYP_(new)        is_sized_like              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)      is_same_cast_as              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)      is_same_type_as              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)      is_same_make_as              : std:: true_type {};
+template <                  class ..._s >	XTAL_TYP_(new)      is_same_size_as              : std:: true_type {};
 
-template <class S, class T              >	XTAL_TYP_(new)     is_fungible_with<S, T       > : std::disjunction<is_derived_from<T, S>,  is_derived_from<S, T>>  {};
-template <class S, class T              >	XTAL_TYP_(new)     is_equivalent_to<S, T       > : std::is_same   <std::remove_cvref_t<S>, std::remove_cvref_t<T>>  {};
-template <class S, class T              >	XTAL_TYP_(new)      is_identical_to<S, T       > : std::is_same   <                    S ,                     T >  {};
-template <class S, class T              >	XTAL_TYP_(new)      is_derived_from<S, T       > : std::is_base_of<std::remove_cvref_t<T>, std::remove_cvref_t<S>>  {};
-template <class S, class T              >	XTAL_TYP_(new)        is_sized_like<S, T       > : std::is_same   <          size_of  <S>,           size_of  <T>>  {};
+template <class S, class T              >	XTAL_TYP_(new)      is_derived_from<S, T       > : std::is_base_of       <std::remove_cvref_t<T>, std::remove_cvref_t<S>> {};
+template <class S, class T              >	XTAL_TYP_(new)      is_same_cast_as<S, T       > : std::disjunction      < is_derived_from<S, T>,  is_derived_from<T, S>> {};
+template <class S, class T              >	XTAL_TYP_(new)      is_same_type_as<S, T       > : std::is_same          <std::remove_cvref_t<T>, std::remove_cvref_t<S>> {};
+template <class S, class T              >	XTAL_TYP_(new)      is_same_make_as<S, T       > : std::is_constructible <std::remove_cvref_t<T>, std::remove_cvref_t<S>> {};
+template <class S, class T              >	XTAL_TYP_(new)      is_same_size_as<S, T       > : std::is_same          <          size_of  <T>,           size_of  <S>> {};
 
-template <class S, class T, class ..._s >	XTAL_TYP_(new)     is_fungible_with<S, T, _s...> : std::conjunction< is_fungible_with<S, T>,   is_fungible_with<T, _s...>> {};
-template <class S, class T, class ..._s >	XTAL_TYP_(new)     is_equivalent_to<S, T, _s...> : std::conjunction< is_equivalent_to<S, T>,   is_equivalent_to<T, _s...>> {};
-template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_identical_to<S, T, _s...> : std::conjunction<  is_identical_to<S, T>,    is_identical_to<T, _s...>> {};
-template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_derived_from<S, T, _s...> : std::conjunction<  is_derived_from<S, T>,    is_derived_from<T, _s...>> {};
-template <class S, class T, class ..._s >	XTAL_TYP_(new)        is_sized_like<S, T, _s...> : std::conjunction<    is_sized_like<S, T>,      is_sized_like<T, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_derived_from<S, T, _s...> : std::conjunction<is_derived_from<S, T>, is_derived_from<T, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_same_cast_as<S, T, _s...> : std::conjunction<is_same_cast_as<S, T>, is_same_cast_as<S, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_same_type_as<S, T, _s...> : std::conjunction<is_same_type_as<S, T>, is_same_type_as<S, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_same_make_as<S, T, _s...> : std::conjunction<is_same_make_as<S, T>, is_same_make_as<S, _s...>> {};
+template <class S, class T, class ..._s >	XTAL_TYP_(new)      is_same_size_as<S, T, _s...> : std::conjunction<is_same_size_as<S, T>, is_same_size_as<S, _s...>> {};
 
-template <                  class ..._s >	XTAL_VAL_(let)        fungible_with_v            = is_fungible_with<_s...>{}();
-template <                  class ..._s >	XTAL_VAL_(let)        equivalent_to_v            = is_equivalent_to<_s...>{}();
-template <                  class ..._s >	XTAL_VAL_(let)         identical_to_v            =  is_identical_to<_s...>{}();
-template <                  class ..._s >	XTAL_VAL_(let)         derived_from_v            =  is_derived_from<_s...>{}();
-template <                  class ..._s >	XTAL_VAL_(let)           sized_like_v            =    is_sized_like<_s...>{}();
-
-template <                  class ..._s >	XTAL_TYP_(ask)        fungible_with              = is_fungible_with<_s...>{}();
-template <                  class ..._s >	XTAL_TYP_(ask)        equivalent_to              = is_equivalent_to<_s...>{}();
-template <                  class ..._s >	XTAL_TYP_(ask)         identical_to              =  is_identical_to<_s...>{}();
 template <                  class ..._s >	XTAL_TYP_(ask)         derived_from              =  is_derived_from<_s...>{}();
-template <                  class ..._s >	XTAL_TYP_(ask)           sized_like              =    is_sized_like<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)         same_cast_as              =  is_same_cast_as<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)         same_type_as              =  is_same_type_as<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)         same_make_as              =  is_same_make_as<_s...>{}();
+template <                  class ..._s >	XTAL_TYP_(ask)         same_size_as              =  is_same_size_as<_s...>{}();
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <class T              >	XTAL_TYP_(ask)    nominally_initializable    =  std::              default_initializable   <std::remove_cvref_t<T>>;
-template <class T              >	XTAL_TYP_(ask)    trivially_initializable    =  std:: is_trivially_default_constructible_v <std::remove_cvref_t<T>>;
+template <         class ...Ts >	XTAL_TYP_(ask)                 concrete      = (...and requires {typename Ts; typename std::void_t<decltype(sizeof(Ts))>;});
+template <         class ...Ts >	XTAL_TYP_(ask)    structurally_concrete      = concrete<Ts...>  and (...and  (std::is_standard_layout_v<std::remove_cvref_t<Ts>>));
 
-template <class T              >	XTAL_TYP_(ask)    nominally_destructible     =  std::                    is_destructible_v <std::remove_cvref_t<T>>;
-template <class T              >	XTAL_TYP_(ask)    trivially_destructible     =  std::          is_trivially_destructible_v <std::remove_cvref_t<T>>;
+template <         class ...Ts >	XTAL_TYP_(ask)    trivially_initializable    = concrete<Ts...>  and (...and  (std:: is_trivially_default_constructible_v <std::remove_cvref_t<Ts>>));
+template <         class ...Ts >	XTAL_TYP_(ask)    generally_initializable    = concrete<Ts...>  and (...and  (std::              default_initializable   <std::remove_cvref_t<Ts>>));
 
-template <class T              >	XTAL_TYP_(ask)    nominally_copyable         =  std::               is_copy_constructible_v<std::remove_cvref_t<T>> and
-                                                                                 std::               is_copy_assignable_v   <std::remove_cvref_t<T>>;
-template <class T              >	XTAL_TYP_(ask)    trivially_copyable         =  std::     is_trivially_copy_constructible_v<std::remove_cvref_t<T>> and
-                                                                                 std::     is_trivially_copy_assignable_v   <std::remove_cvref_t<T>>;
+template <         class ...Ts >	XTAL_TYP_(ask)    trivially_destructible     = concrete<Ts...>  and (...and  (std::          is_trivially_destructible_v <std::remove_cvref_t<Ts>>));
+template <         class ...Ts >	XTAL_TYP_(ask)    generally_destructible     = concrete<Ts...>  and (...and  (std::                    is_destructible_v <std::remove_cvref_t<Ts>>));
 
-template <class T              >	XTAL_TYP_(ask)    nominally_movable          =  std::               is_move_constructible_v<std::remove_cvref_t<T>> and
-                                                                                 std::               is_move_assignable_v   <std::remove_cvref_t<T>>;
-template <class T              >	XTAL_TYP_(ask)    trivially_movable          =  std::     is_trivially_move_constructible_v<std::remove_cvref_t<T>> and
-                                                                                 std::     is_trivially_move_assignable_v   <std::remove_cvref_t<T>>;
+template <         class ...Ts >	XTAL_TYP_(ask)    trivially_copyable         = concrete<Ts...>  and (...and  (std::     is_trivially_copy_constructible_v<std::remove_cvref_t<Ts>>
+                                                                                                         and   std::     is_trivially_copy_assignable_v   <std::remove_cvref_t<Ts>>));
+template <         class ...Ts >	XTAL_TYP_(ask)    generally_copyable         = concrete<Ts...>  and (...and  (std::               is_copy_constructible_v<std::remove_cvref_t<Ts>>
+                                                                                                         and   std::               is_copy_assignable_v   <std::remove_cvref_t<Ts>>));
 
-template <class T              >	XTAL_TYP_(ask)    nominally_constructible    =  nominally_copyable<T> and nominally_movable<T>;
-template <class T              >	XTAL_TYP_(ask)    trivially_constructible    =  trivially_copyable<T> and trivially_movable<T>;
+template <         class ...Ts >	XTAL_TYP_(ask)    trivially_movable          = concrete<Ts...>  and (...and  (std::     is_trivially_move_constructible_v<std::remove_cvref_t<Ts>>
+                                                                                                         and   std::     is_trivially_move_assignable_v   <std::remove_cvref_t<Ts>>));
+template <         class ...Ts >	XTAL_TYP_(ask)    generally_movable          = concrete<Ts...>  and (...and  (std::               is_move_constructible_v<std::remove_cvref_t<Ts>>
+                                                                                                         and   std::               is_move_assignable_v   <std::remove_cvref_t<Ts>>));
 
-template <class T              >	XTAL_TYP_(ask)    nominally_instructible     =  nominally_destructible<T> and nominally_initializable<T>;
-template <class T              >	XTAL_TYP_(ask)    trivially_instructible     =  trivially_destructible<T> and trivially_initializable<T>;
+template <         class ...Ts >	XTAL_TYP_(ask)    trivially_constructible    =  trivially_copyable<Ts...> and trivially_movable<Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask)    generally_constructible    =  generally_copyable<Ts...> and generally_movable<Ts...>;
 
-template <class T              >	XTAL_TYP_(ask)    nominal                    =  nominally_instructible<T> and nominally_constructible<T>;
-template <class T              >	XTAL_TYP_(ask)    trivial                    =  trivially_instructible<T> and trivially_constructible<T>;
+template <         class ...Ts >	XTAL_TYP_(ask)    generally_instructible     =  generally_destructible<Ts...> and generally_initializable<Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask)    trivially_instructible     =  trivially_destructible<Ts...> and trivially_initializable<Ts...>;
+
+template <         class ...Ts >	XTAL_TYP_(ask)    trivial                    =  trivially_instructible<Ts...> and trivially_constructible<Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask)    general                    =  generally_instructible<Ts...> and generally_constructible<Ts...>;
+
+template <         class ...Ts >	XTAL_TYP_(ask) structurally_initializable    =  structurally_concrete<Ts...> and generally_initializable <Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask) structurally_destructible     =  structurally_concrete<Ts...> and generally_destructible  <Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask) structurally_copyable         =  structurally_concrete<Ts...> and generally_copyable      <Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask) structurally_movable          =  structurally_concrete<Ts...> and generally_movable       <Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask) structurally_constructible    =  structurally_concrete<Ts...> and generally_constructible <Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask) structurally_instructible     =  structurally_concrete<Ts...> and generally_instructible  <Ts...>;
+template <         class ...Ts >	XTAL_TYP_(ask) structural                    =  structurally_concrete<Ts...> and generally_instructible  <Ts...>;
 
 template <class F, class ..._s >	XTAL_TYP_(ask)              invocable        =  requires {XTAL_ANY_(F) (XTAL_ANY_(_s)...);};
 template <class F              >	XTAL_TYP_(ask)              evaluable        =  requires {F{} == F{}();};
@@ -158,9 +173,9 @@ template <class  T             >	XTAL_TYP_(let)          dereference_t        = 
 template <class  T             >	XTAL_TYP_(let)          dereference_rvalue_t =  typename dereference_rvalue<T>::type;
 template <class  T             >	XTAL_TYP_(let)          dereference_lvalue_t =  typename dereference_lvalue<T>::type;
 
-template <class  T             >	XTAL_TYP_(ask)              nominal_xvalue   =  nominal<T> or  rvalue<T>;
-template <class  T             >	XTAL_TYP_(ask)              nominal_rvalue   =  nominal<T> and rvalue<T>;
-template <class  T             >	XTAL_TYP_(ask)              nominal_lvalue   =  nominal<T> and lvalue<T>;
+template <class  T             >	XTAL_TYP_(ask)              general_xvalue   =  general<T> or  rvalue<T>;
+template <class  T             >	XTAL_TYP_(ask)              general_rvalue   =  general<T> and rvalue<T>;
+template <class  T             >	XTAL_TYP_(ask)              general_lvalue   =  general<T> and lvalue<T>;
 
 template <class  T             >	XTAL_TYP_(ask)              trivial_xvalue   =  trivial<T> or  rvalue<T>;
 template <class  T             >	XTAL_TYP_(ask)              trivial_rvalue   =  trivial<T> and rvalue<T>;
@@ -169,14 +184,14 @@ template <class  T             >	XTAL_TYP_(ask)              trivial_lvalue   = 
 template <class  T             >	XTAL_TYP_(new)                decay            {using type = std::decay_t<T>; using value_type = std::decay_t<T>;};
 template <class  T             >	XTAL_TYP_(new)                decay_xvalue     {using type = std::decay_t<T>; using value_type = std::decay_t<T>;};
 template <lvalue T             >	XTAL_TYP_(new)                decay_xvalue<T>  {using type =              T ; using value_type = decltype(&XTAL_ANY_(T));};
-template <class  T             >	XTAL_TYP_(new)        decay_nominal_xvalue   :  decay_xvalue <T> {};
+template <class  T             >	XTAL_TYP_(new)        decay_general_xvalue   :  decay_xvalue <T> {};
 template <class  T             >	XTAL_TYP_(new)        decay_trivial_xvalue   :  decay_xvalue <T> {};
-template <nominal_lvalue T     >	XTAL_TYP_(new)        decay_nominal_xvalue<T>:  decay        <T> {};
+template <general_lvalue T     >	XTAL_TYP_(new)        decay_general_xvalue<T>:  decay        <T> {};
 template <trivial_lvalue T     >	XTAL_TYP_(new)        decay_trivial_xvalue<T>:  decay        <T> {};
 
 template <class  T             >	XTAL_TYP_(let)                decay_t        =  typename         decay       <T>::type;
 template <class  T             >	XTAL_TYP_(let)                decay_xvalue_t =  typename         decay_xvalue<T>::type;
-template <class  T             >	XTAL_TYP_(let)        decay_nominal_xvalue_t =  typename decay_nominal_xvalue<T>::type;
+template <class  T             >	XTAL_TYP_(let)        decay_general_xvalue_t =  typename decay_general_xvalue<T>::type;
 template <class  T             >	XTAL_TYP_(let)        decay_trivial_xvalue_t =  typename decay_trivial_xvalue<T>::type;
 
 
@@ -226,16 +241,16 @@ template <class S, class T=S, auto  ...Ns >	XTAL_TYP_(let) disqualify_t         
 template <class T>
 XTAL_VAL_(let)    qualify_cast = [] (auto &&s)
 XTAL_0FN -> decltype(auto) {
-	using R =         qualify_t<decltype(s), T>;
-	if constexpr (fungible_with<decltype(s), T>) {return      static_cast<R>(XTAL_REF_(s));}
-	else                                         {return reinterpret_cast<R>(XTAL_REF_(s));}
+	using R =        qualify_t<decltype(s), T>;
+	if constexpr (same_cast_as<decltype(s), T>) {return      static_cast<R>(XTAL_REF_(s));}
+	else                                        {return reinterpret_cast<R>(XTAL_REF_(s));}
 };
 template <class T>
 XTAL_VAL_(let) disqualify_cast = [] (auto &&s)
 XTAL_0FN -> decltype(auto) {
-	using R =      disqualify_t<decltype(s), T>;
-	if constexpr (fungible_with<decltype(s), T>) {return      static_cast<R>(XTAL_REF_(s));}
-	else                                         {return reinterpret_cast<R>(XTAL_REF_(s));}
+	using R =     disqualify_t<decltype(s), T>;
+	if constexpr (same_cast_as<decltype(s), T>) {return      static_cast<R>(XTAL_REF_(s));}
+	else                                        {return reinterpret_cast<R>(XTAL_REF_(s));}
 };
 
 
@@ -274,17 +289,21 @@ template <class T, class Y=T            >	XTAL_TYP_(ask)           ranked_over  
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <class T              >	XTAL_TYP_(new)   signed_case                 : std::          make_signed<T             >  {};
-template <                     >	XTAL_TYP_(new)   signed_case<XTAL_STD_flt_2> : std::          make_signed<XTAL_STD_int_2>  {};
-template <                     >	XTAL_TYP_(new)   signed_case<XTAL_STD_flt_3> : std::          make_signed<XTAL_STD_int_3>  {};
-template <                     >	XTAL_TYP_(new)   signed_case<XTAL_STD_flt_4> : std::          make_signed<XTAL_STD_int_4>  {};
-template <class T              >	XTAL_TYP_(let)   signed_case_t               = typename       signed_case<XTAL_NOM_(T)>::type;
+template <class T, auto N=std::countr_zero(sizeof(T))
+                                        >	XTAL_TYP_(new)   signed_case       : std::          make_signed<T             >  {};
+template <class T                       >	XTAL_TYP_(new)   signed_case<T, 1> : std::          make_signed<XTAL_STD_int_1>  {};
+template <class T                       >	XTAL_TYP_(new)   signed_case<T, 2> : std::          make_signed<XTAL_STD_int_2>  {};
+template <class T                       >	XTAL_TYP_(new)   signed_case<T, 3> : std::          make_signed<XTAL_STD_int_3>  {};
+template <class T                       >	XTAL_TYP_(new)   signed_case<T, 4> : std::          make_signed<XTAL_STD_int_4>  {};
+template <class T                       >	XTAL_TYP_(let)   signed_case_t     = typename       signed_case<XTAL_NOM_(T)>::type;
 
-template <class T              >	XTAL_TYP_(new) unsigned_case                 : std::        make_unsigned<T             >  {};
-template <                     >	XTAL_TYP_(new) unsigned_case<XTAL_STD_flt_2> : std::        make_unsigned<XTAL_STD_int_2>  {};
-template <                     >	XTAL_TYP_(new) unsigned_case<XTAL_STD_flt_3> : std::        make_unsigned<XTAL_STD_int_3>  {};
-template <                     >	XTAL_TYP_(new) unsigned_case<XTAL_STD_flt_4> : std::        make_unsigned<XTAL_STD_int_4>  {};
-template <class T              >	XTAL_TYP_(let) unsigned_case_t               = typename     unsigned_case<XTAL_NOM_(T)>::type;
+template <class T, auto N=std::countr_zero(sizeof(T))
+                                        >	XTAL_TYP_(new) unsigned_case       : std::        make_unsigned<T             >  {};
+template <class T                       >	XTAL_TYP_(new) unsigned_case<T, 1> : std::        make_unsigned<XTAL_STD_int_1>  {};
+template <class T                       >	XTAL_TYP_(new) unsigned_case<T, 2> : std::        make_unsigned<XTAL_STD_int_2>  {};
+template <class T                       >	XTAL_TYP_(new) unsigned_case<T, 3> : std::        make_unsigned<XTAL_STD_int_3>  {};
+template <class T                       >	XTAL_TYP_(new) unsigned_case<T, 4> : std::        make_unsigned<XTAL_STD_int_4>  {};
+template <class T                       >	XTAL_TYP_(let) unsigned_case_t     = typename     unsigned_case<XTAL_NOM_(T)>::type;
 
 template <class T=void>
 XTAL_VAL_(return,inline,let)
@@ -292,7 +311,7 @@ signed_cast(auto const f)
 noexcept -> auto
 {
 	using F = XTAL_ALL_(f);
-	if constexpr (equivalent_to<T, void> or sized_like<T, F>) {
+	if constexpr (same_type_as<T, void> or same_size_as<T, F>) {
 		XTAL_IF0
 		XTAL_0IF (    trivially_evaluable<F>) {return   signed_cast                    (f());}
 		XTAL_0IF (std::   signed_integral<F>) {return                                   f   ;}
@@ -309,7 +328,7 @@ unsigned_cast(auto const f)
 noexcept -> auto
 {
 	using F = XTAL_ALL_(f);
-	if constexpr (equivalent_to<T, void> or sized_like<T, F>) {
+	if constexpr (same_type_as<T, void> or same_size_as<T, F>) {
 		XTAL_IF0
 		XTAL_0IF (    trivially_evaluable<F>) {return unsigned_cast                    (f());}
 		XTAL_0IF (std:: unsigned_integral<F>) {return                                   f   ;}
@@ -419,10 +438,10 @@ public:
 	XTAL_VAL_(copy)   (bit_flop, noexcept=default)
 
 };
-template <std::integral T, int Nm, int Nx, int Nz> requires sized_like<XTAL_STD_flt_2, T>
+template <std::integral T, int Nm, int Nx, int Nz> requires same_size_as<XTAL_STD_flt_2, T>
 struct         bit_flop<T,     Nm,     Nx,     Nz> :         bit_flop   <XTAL_STD_flt_2, Nm, Nx, Nz> {};
 
-template <std::integral T, int Nm, int Nx, int Nz> requires sized_like<XTAL_STD_flt_3, T>
+template <std::integral T, int Nm, int Nx, int Nz> requires same_size_as<XTAL_STD_flt_3, T>
 struct         bit_flop<T,     Nm,     Nx,     Nz> :         bit_flop   <XTAL_STD_flt_3, Nm, Nx, Nz> {};
 
 
@@ -441,23 +460,30 @@ noexcept -> decltype(auto)
 \note    Uses `__builtin_copysign` to provide `constexpr` evaluation,
          but guaranteed to preserve type.
 */
-template <std::floating_point T, class S>
+template <class T, class S>
 XTAL_VAL_(return,inline,let)
-XTAL_NYM_(copysign) (T const t, S const s)
-noexcept -> T
+XTAL_NYM_(copysign) (T t, S s)
+noexcept -> auto
 {
-	using U = unsigned_case_t<T>;
+	static_assert(std::floating_point<T> or std::floating_point<S>);
 	XTAL_IF0
-	XTAL_0IF (sizeof(T) != sizeof(S) and std::floating_point<XTAL_NOM_(T)>) {
-		return XTAL_NYM_(copysign) (t, (T) s);
+	XTAL_0IF (not std::floating_point<T>) {
+		return XTAL_NYM_(copysign) (static_cast<S>(t), s);
 	}
-	XTAL_0IF (sizeof(T) != sizeof(S) and std::integral      <XTAL_NOM_(S)>) {
+	XTAL_0IF (sizeof(T) != sizeof(S)) {
+		return XTAL_NYM_(copysign) (t, static_cast<T>(s));
+	}
+	XTAL_0IF (sizeof(T) != sizeof(S) and std::integral<S>) {
 		return XTAL_NYM_(copysign) (t, signed_cast<T>(s));
+	}
+	XTAL_0IF (sizeof(T) == sizeof(S) and std::integral<S>) {
+		return XTAL_NYM_(copysign) (t,    bit_cast<T>(s));
 	}
 	XTAL_0IF (sizeof(T) == sizeof(__builtin_copysign(t, s))) {
 		return __builtin_copysign(t, s);
 	}
 	XTAL_0IF_(else) {
+		using U = unsigned_case_t<T>;
 		U constexpr  positive_mask = ~U{} >> 1, sign_mask = ~positive_mask;
 		U const t_ = positive_mask&bit_cast<U>(t);
 		U const s_ =     sign_mask&bit_cast<U>(s);
@@ -465,7 +491,7 @@ noexcept -> T
 	}
 };
 XTAL_VAL_(let) copysign = [] XTAL_1FN_(call) (XTAL_NYM_(copysign));
-static_assert(equivalent_to<float, XTAL_ALL_(copysign(1.F, 1.F))>);
+static_assert(same_type_as<float, XTAL_ALL_(copysign(1.F, 1.F))>);
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -509,7 +535,7 @@ struct plus_multiplies<void>
 			return                              XTAL_REF_(y)* XTAL_REF_(x)+ XTAL_REF_(w)  ;
 		}
 	#if   XTAL_SYS_(FMA) and XTAL_SYS_(builtin)
-		XTAL_0IF     (requires {{__builtin_fma(y, x, w)} -> equivalent_to<Z>;}) {
+		XTAL_0IF     (requires {{__builtin_fma(y, x, w)} -> same_type_as<Z>;}) {
 			return                __builtin_fma(XTAL_REF_(y), XTAL_REF_(x), XTAL_REF_(w)) ;
 		}
 		XTAL_0IF     (requires {{__builtin_fma(y, x, w)}                   ;}) {
@@ -517,7 +543,7 @@ struct plus_multiplies<void>
 		}
 	#endif
 	#if   XTAL_SYS_(FMA)
-		XTAL_0IF     (requires {{          fma(y, x, w)} -> equivalent_to<Z>;}) {
+		XTAL_0IF     (requires {{          fma(y, x, w)} -> same_type_as<Z>;}) {
 			return                          fma(XTAL_REF_(y), XTAL_REF_(x), XTAL_REF_(w)) ;
 		}
 		XTAL_0IF     (requires {{          fma(y, x, w)}                    ;}) {
@@ -533,24 +559,20 @@ struct plus_multiplies<void>
 	operator() (V const &w, std::complex<V> const &x, V const &y) const
 	noexcept -> std::complex<V>
 	{
-		XTAL_IF0
-		XTAL_0IF XTAL_TRY_(to) (fma(y, x, w))
-		XTAL_0IF_(else) {return {
+		return {
 			operator() (w, x.real(), y)
 		,	x.imag()*y
-		};}
+		};
 	}
 	template <class V>
 	XTAL_VAL_(return,inline,let)
 	operator() (V const &w, V const &x, std::complex<V> const &y) const
 	noexcept -> std::complex<V>
 	{
-		XTAL_IF0
-		XTAL_0IF XTAL_TRY_(to) (fma(y, x, w))
-		XTAL_0IF_(else) {return {
+		return {
 			operator() (w, x, y.real())
 		,	x*y.imag()
-		};}
+		};
 	}
 
 	template <class V>
@@ -558,12 +580,10 @@ struct plus_multiplies<void>
 	operator() (std::complex<V> const &w, V const &x, V const &y) const
 	noexcept -> std::complex<V>
 	{
-		XTAL_IF0
-		XTAL_0IF XTAL_TRY_(to) (fma(y, x, w))
-		XTAL_0IF_(else) {return {
+		return {
 			operator() (w.real(), x, y)
 		,	w.imag()
-		};}
+		};
 	}
 
 	XTAL_VAL_(return,inline,let)

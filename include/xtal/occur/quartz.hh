@@ -75,9 +75,9 @@ struct quartz
 			static_assert(0 == sizeof...(oo));
 			return get<0>(sample_f(XTAL_REF_(o)));
 		}
-		XTAL_FN1_(go) (XTAL_VAL_(return,inline,get) sample, sample_f)
-		XTAL_FN1_(go) (XTAL_VAL_(return,inline,get) period, period_f)
-		XTAL_FN1_(go) (XTAL_VAL_(return,inline,get)   rate,   rate_f)
+		XTAL_FN4_(then) (subtype, XTAL_VAL_(return,inline,get) sample, sample_f)
+		XTAL_FN4_(then) (subtype, XTAL_VAL_(return,inline,get) period, period_f)
+		XTAL_FN4_(then) (subtype, XTAL_VAL_(return,inline,get)   rate,   rate_f)
 
 	};
 };

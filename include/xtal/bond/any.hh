@@ -81,9 +81,9 @@ struct define
 		{
 			return xtd::qualify_cast<Y>(XTAL_REF_(o));
 		}
-		XTAL_FN1_(go) (template <class Y=T> XTAL_VAL_(return,inline,get) self, self_f<Y>)///<\returns	A reference to `*this` with type `Y=T`.
-		XTAL_FN1_(go) (template <class Y=T> XTAL_VAL_(return,inline,let) twin, self_f<Y>)///<\returns	A copy      of `*this` with type `Y=T`.
-		XTAL_FN1_(go) (                     XTAL_VAL_(return,inline,get) tail, self_f<S>)///<\returns	`this` as the `define`d supertype.
+		XTAL_FN4_(then) (subtype, template <class Y=T> XTAL_VAL_(return,inline,get) self, self_f<Y>)///<\returns	A reference to `*this` with type `Y=T`.
+		XTAL_FN4_(then) (subtype, template <class Y=T> XTAL_VAL_(return,inline,let) twin, self_f<Y>)///<\returns	A copy      of `*this` with type `Y=T`.
+		XTAL_FN4_(then) (subtype,                      XTAL_VAL_(return,inline,get) tail, self_f<S>)///<\returns	`this` as the `define`d supertype.
 
 	};
 	using type = subtype<unit_type>;

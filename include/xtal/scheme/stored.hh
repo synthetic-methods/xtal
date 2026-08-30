@@ -75,7 +75,7 @@ public:
 		\brief  	Defines a non-resizable collection of predetermined-capacity with the given `value_type`.
 		*/
 		template <class U>
-		using store_t = atom::bucket_t<U[N]>;
+		using store_t = atom::bundle_t<U[N]>;
 
 	};
 	template <class S> requires (0 != N and M != N) and  ordinal_q<typename fluid<A>::value_type>
@@ -90,7 +90,7 @@ public:
 		\brief  	Defines a     resizable collection of predetermined-capacity with the given `value_type`.
 		*/
 		template <class U>
-		using store_t = atom::buffer_t<U[N]>;
+		using store_t = atom::store_t<U[N]>;
 
 	};
 	template <class S> requires (0 == N or  M == N) and  ordinal_q<typename fluid<A>::value_type>
@@ -105,12 +105,12 @@ public:
 		\brief  	Defines a     resizable collection of  undetermined capacity with the given `value_type`.
 		*/
 		template <class U>
-		using store_t = atom::buffer_t<U * >;
+		using store_t = atom::store_t<U * >;
 
 	};
 };
-template <auto N> struct stored<unit_type[N]> : stored<  size_constant_t< N>> {};///< Provides unresizable storage using `atom::bucket_t`.
-template <auto N> struct stored<null_type[N]> : stored<extent_constant_t< N>> {};///< Provides   resizable storage using `atom::buffer_t`.
+template <auto N> struct stored<unit_type[N]> : stored<  size_constant_t< N>> {};///< Provides unresizable storage using `atom::bundle_t`.
+template <auto N> struct stored<null_type[N]> : stored<extent_constant_t< N>> {};///< Provides   resizable storage using `atom::store_t`.
 template <      > struct stored<            > : stored<extent_constant_t<-1>> {};///< Provides   resizable storage using `std::vector` (default).
 
 

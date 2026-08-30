@@ -79,8 +79,8 @@ copy_to(Y_ y0, X_ x0, X_ xN, signed const ord=sequential_q<X_>)
 noexcept -> void
 {
 	using namespace xtd::ranges;
-	using Y = iteratee_t<Y_>;
-	using X = iteratee_t<X_>;
+	using Y = deiteratee_t<Y_>;
+	using X = deiteratee_t<X_>;
 	using F = decltype(f);
 	XTAL_IF0
 	XTAL_0IF_(consteval) {
@@ -125,8 +125,8 @@ move_to(Y_ y0, X_ x0, X_ xN, signed const ord=sequential_q<X_>)
 noexcept -> void
 {
 	using namespace xtd::ranges;
-	using Y = iteratee_t<Y_>;
-	using X = iteratee_t<X_>;
+	using Y = deiteratee_t<Y_>;
+	using X = deiteratee_t<X_>;
 	using F = decltype(f);
 	XTAL_IF1_(consteval) {
 		while_move_to<f>(y0, x0, xN, ord);
@@ -150,14 +150,17 @@ copy_to(Y_ y0, X_ x0, integral_q auto sN, signed const ord=sequential_q<X_>)
 noexcept -> void
 {
 	using namespace xtd::ranges;
-	using Y = iteratee_t<Y_>;
-	using X = iteratee_t<X_>;
+	using Y = deiteratee_t<Y_>;
+	using X = deiteratee_t<X_>;
 	using F = decltype(f);
 	XTAL_IF0
+   XTAL_0IF (xtd::structurally_copyable<X> and iterable_q<X> and xtd::bit_case<deiteratee_t<X>, Y> and std::contiguous_iterator<Y_>) {
+		copy_to<f>(reinterpret_cast<X *>(std::to_address(y0)), x0, sN, ord);
+	}
 	XTAL_0IF (different_q<std::identity, F>) {
 		copy_to<f>(y0, x0, next(x0, sN), ord);
 	}
-	XTAL_0IF (submolecular_q<X, Y> and epitropic_q<X_, Y_>) {
+	XTAL_0IF (xtd::structurally_copyable<X, Y> and epitropic_q<X_, Y_>) {
 		std::memcpy (y0, x0, sN*sizeof(X));
 	}
 	#if XTAL_VER_(LLVM)
@@ -174,16 +177,20 @@ move_to(Y_ y0, X_ x0, integral_q auto sN, signed const ord=sequential_q<X_>)
 noexcept -> void
 {
 	using namespace xtd::ranges;
-	using Y = iteratee_t<Y_>;
-	using X = iteratee_t<X_>;
+	using Y = deiteratee_t<Y_>;
+	using X = deiteratee_t<X_>;
 	using F = decltype(f);
-	XTAL_IF1_(consteval) {
+	XTAL_IF0
+   XTAL_0IF (xtd::structurally_movable<X> and iterable_q<X> and xtd::bit_case<deiteratee_t<X>, Y> and std::contiguous_iterator<Y_>) {
+		move_to<f>(reinterpret_cast<X *>(std::to_address(y0)), x0, sN, ord);
+	}
+	XTAL_0IF_(consteval) {
 		while_move_to<f>(y0, x0, sN, ord);
 	}
 	XTAL_0IF (different_q<std::identity, F>) {
 		copy_to<f>(y0, move_it(x0), sN, ord);
 	}
-	XTAL_0IF (submolecular_q<X, Y> and epitropic_q<X_, Y_>) {
+	XTAL_0IF (xtd::structurally_movable<X, Y> and epitropic_q<X_, Y_>) {
 		std::memmove(y0, x0, sN*sizeof(X));
 	}
 	XTAL_0IF_(do)      (move   (span(x0, sN), y0))

@@ -1,11 +1,11 @@
 #pragma once
 #include "./any.cc"
-#include "./stated.hh"// testing...
 
 
 
 
 
+#include "./memorized.hh"
 XTAL_ENV_(push)
 namespace xtal::scheme::_test
 {/////////////////////////////////////////////////////////////////////////////////
@@ -13,7 +13,7 @@ namespace xtal::scheme::_test
 
 ////////////////////////////////////////////////////////////////////////////////
 /*/
-TAG_("stated")
+TAG_("memorized")
 {
 	TRY_("task")
 	{

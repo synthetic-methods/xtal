@@ -264,7 +264,7 @@ struct confine : compose<refine<U>, As..., define<U>> {};
 |------------------------------------------------------------------|------------------------------|
 |[`bond/compose.hh`      ](include/xtal/bond/compose.hh?ts=3)      |Dependency composition        |
 |[`flow/any.hh`          ](include/xtal/flow/any.hh?ts=3)          |Messaging  resolution         |
-|[`flow/bundle.hh`       ](include/xtal/flow/any.hh?ts=3)          |Parameter  bundling           |
+|[`flow/brace.hh`       ](include/xtal/flow/any.hh?ts=3)          |Parameter  bundling           |
 |[`occur/any.hh`         ](include/xtal/occur/any.hh?ts=3)         |Parameter  handling           |
 |[`occur/cursor.hh`      ](include/xtal/occur/any.hh?ts=3)         |Transport  windowing          |
 |[`process/any.hh`       ](include/xtal/process/any.hh?ts=3)       |Process    lifting            |
@@ -273,8 +273,8 @@ struct confine : compose<refine<U>, As..., define<U>> {};
 |[`processor/polymer.hh` ](include/xtal/processor/polymer.hh?ts=3) |Processor  polymorphism       |
 |[`schedule/slider.hh`   ](include/xtal/schedule/slider.hh?ts=3)   |Parameter  scheduling/ramping |
 |[`schedule/slicer.hh`   ](include/xtal/schedule/slicer.hh?ts=3)   |Event      scheduling/slicing |
-|[`atom/funnel.hh`       ](include/xtal/atom/funnel.hh?ts=3)       |Event      spooling           |
-|[`atom/bucket.hh`        ](include/xtal/atom/bucket.hh?ts=3)        |Buffer     management         |
+|[`atom/spool.hh`       ](include/xtal/atom/spool.hh?ts=3)       |Event      spooling           |
+|[`atom/bundle.hh`        ](include/xtal/atom/bundle.hh?ts=3)        |Buffer     management         |
 
 ## Contribution
 

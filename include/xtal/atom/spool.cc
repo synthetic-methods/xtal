@@ -1,6 +1,6 @@
 #pragma once
 #include "./any.cc"
-#include "./funnel.hh"// testing...
+#include "./spool.hh"// testing...
 
 
 
@@ -14,11 +14,11 @@ namespace xtal::atom::_test
 ////////////////////////////////////////////////////////////////////////////////
 /*/
 template <int N>
-void funnel__operation()
+void spool__operation()
 {
 	using U_event = bond::compose_s<Ox_onset, cell::conferred<int>>;
-	using U_funnel = funnel_t<U_event[N]>;
-	U_funnel q {bond::seek_in_t<>{}
+	using U_spool = spool_t<U_event[N]>;
+	U_spool q {bond::seek_in_t<>{}
 	,	(U_event) std::numeric_limits<int>::max()
 	};
 
@@ -37,10 +37,10 @@ void funnel__operation()
 	TRUE_(22 == q.begin()->tail()); q.advance(1); TRUE_(0 == q.size());
 
 }
-TAG_("funnel")
+TAG_("spool")
 {
-	TRY_("operation fluid") {funnel__operation<00>();}
-	TRY_("operation fixed") {funnel__operation<64>();}
+	TRY_("operation fluid") {spool__operation<00>();}
+	TRY_("operation fixed") {spool__operation<64>();}
 
 }
 /***/

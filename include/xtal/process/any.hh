@@ -1,6 +1,6 @@
 #pragma once
 #include "../flow/any.hh"// `_retail`
-#include "../flow/bundle.hh"
+#include "../flow/brace.hh"
 #include "../occur/all.hh"
 #include "../scheme/all.hh"
 #include "../schedule/all.hh"
@@ -165,7 +165,7 @@ struct define
 		{
 			using superkind = bond::compose<void
 			,	defer<T>
-			,	flow::bundle<Xs...>
+			,	flow::brace<Xs...>
 			>;
 			template <class R>
 			class subtype : public bond::compose_s<R, superkind>
@@ -184,7 +184,7 @@ struct define
 				:	subtype{T{}, XTAL_REF_(xs)...}
 				{}
 				XTAL_VAL_(new,explicit)
-				subtype(xtd::fungible_with<S_> auto &&t, Xs &&...xs)
+				subtype(xtd::same_cast_as<S_> auto &&t, Xs &&...xs)
 				noexcept
 				:	R_(XTAL_REF_(t), XTAL_REF_(xs)...)
 				{}
@@ -194,7 +194,7 @@ struct define
 
 				using process_type = T;
 
-				XTAL_FN1_(go) (XTAL_VAL_(return,inline,get) process, [] (auto &&o, auto &&...oo)
+				XTAL_FN4_(then) (subtype, XTAL_VAL_(return,inline,get) process, [] (auto &&o, auto &&...oo)
 				XTAL_0FN_(to) (XTAL_REF_(o).head(XTAL_REF_(oo)...)))
 
 			public:// OPERATE
@@ -233,7 +233,7 @@ struct refine
 	public:// CONSTRUCT
 		using S_::S_;
 
-	public:// bucket
+	public:// bundle
 
 		template <class ...Xs>
 		struct combined   : confined<typename S_::template binding<Xs...>> {};
@@ -260,7 +260,7 @@ struct refine
 		{
 			return bind_t<decltype(xs)...>{XTAL_REF_(t), XTAL_REF_(xs)...};
 		}
-		XTAL_FN1_(go) (template <class ...Xs> XTAL_VAL_(return,inline,get) bind, bind_f)
+		XTAL_FN4_(then) (subtype, template <class ...Xs> XTAL_VAL_(return,inline,get) bind, bind_f)
 
 	};
 };

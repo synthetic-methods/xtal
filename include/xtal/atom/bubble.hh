@@ -1,7 +1,7 @@
 #pragma once
 #include "./any.hh"
 
-#include "./bucket.hh"
+#include "./bundle.hh"
 
 
 
@@ -44,7 +44,7 @@ struct bubble
 		using type = T;
 	
 	};
-	template <bucket_q W>
+	template <bundle_q W>
 	class epitype<W>
 	{
 		template <auto ...I>

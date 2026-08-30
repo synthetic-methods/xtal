@@ -7,26 +7,29 @@
 
 
 XTAL_ENV_(push)
-namespace xtal::scheme
+namespace xtal::occur
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 /*!
 \brief
 Associates an abstract view with underlying storage.
 */
-template <typename ..._s> struct   stowed;
-template <typename ..._s> using    stowed_t = confined_t<stowed<_s...>>;
-template <typename ..._s> concept  stowed_q = bond::tagged_as_p<stowed, _s...>;
+template <class ..._s>	XTAL_TYP_(new) revise;
+template <class ..._s>	XTAL_TYP_(let) revise_t = confined_t<revise<_s...>, bond::tag<revise>>;
+template <class ..._s>	XTAL_TYP_(ask) revise_q = bond::tagged_as_p<revise, _s...>;
 
 
 ////////////////////////////////////////////////////////////////////////////////
 
-template <iterable_q U_state, iterable_q U_store>
-struct stowed<U_state, U_store>
+template <iterable_q U_store>
+struct revise<U_store> : revise<U_store, reiterated_t<U_store>>
+{};
+template <iterable_q U_store, iterable_q U_stock>
+struct revise<U_store, U_stock>
 {
-	using superkind = bond::compose<bond::tag<stowed>
-	,	cell::refer<U_state>
-	,	cell::defer<U_state>
+	using superkind = bond::compose<void
+	,	cell::refer<U_stock>
+	,	cell::defer<U_stock>
 	,	cell::defer<U_store>
 	>;
 	template <cell::any_q S>
@@ -34,7 +37,7 @@ struct stowed<U_state, U_store>
 	{
 		using S_ = bond::compose_s<S, superkind>;
 
-	public:
+	public:// CONSTRUCT
 	//	using S_::S_;
 		using S_::self;
 
@@ -58,17 +61,21 @@ struct stowed<U_state, U_store>
 		XTAL_VAL_(new,explicit)
 		subtype(U_store o, auto &&...oo)
 		noexcept
-		:	S_{U_state(o), XTAL_MOV_(o), XTAL_REF_(oo)...}
+		:	S_{U_stock(o), XTAL_MOV_(o), XTAL_REF_(oo)...}
 		{}
 
+	public:// ACESS
 		XTAL_VAL_(inline,let)
 		store(U_store o, auto &&...oo)
 		noexcept -> void
 		{
-			self(U_state(o), XTAL_MOV_(o), XTAL_REF_(oo)...);
+			self(U_stock(o), XTAL_MOV_(o), XTAL_REF_(oo)...);
 		}
-		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get) store(), S_::template head<constant_t<1>>())
-		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get) state(auto &&...oo), S_::template head<constant_t<0>>(XTAL_REF_(oo)...))
+		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get) store(            ), S_::template head<constant_t<1>>())
+		XTAL_FN2_(to) (XTAL_VAL_(return,inline,get) stock(auto &&...oo), S_::template head<constant_t<0>>(XTAL_REF_(oo)...))
+
+		using store_type = U_store;
+		using stock_type = U_stock;
 
 	};
 };

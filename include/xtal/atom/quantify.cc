@@ -11,8 +11,6 @@ namespace xtal::atom::_test
 {/////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////
 
-//atic_assert(atomic_q<quantify_t<float[2]>>);
-
 static_assert(same_q<quantify_t<int[1]>, decltype(quantify_t<int[1]>{}*2)>);
 static_assert(same_q<quantify_t<int[1]>, decltype(2*quantify_t<int[1]>{})>);
 
