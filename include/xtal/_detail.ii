@@ -154,6 +154,11 @@ noexcept -> void
 	using X = deiteratee_t<X_>;
 	using F = decltype(f);
 	XTAL_IF0
+	XTAL_0IF (xtd::tuple_or_pair<X> and not fixed_shaped_q<Y>) {
+		using W = xtd::ranges::segment_view<std::tuple_size_v<X>, Y_>;
+		using M = typename W::template iterator<W::variable>;
+		copy_to<f>(M(y0), x0, sN, ord);
+	}
    XTAL_0IF (xtd::structurally_copyable<X> and iterable_q<X> and xtd::bit_case<deiteratee_t<X>, Y> and std::contiguous_iterator<Y_>) {
 		copy_to<f>(reinterpret_cast<X *>(std::to_address(y0)), x0, sN, ord);
 	}

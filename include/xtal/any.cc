@@ -308,6 +308,20 @@ TAG_("any")
 		TRUE_(2 == disordering_f(-0x1000));
 
 	};
+	TRY_("fixed chunking")
+	{
+		std::array<double, 24> foo{};
+
+		auto bar = foo|xtd::ranges::views::segment<4>;
+		auto baz = bar.begin();
+
+		*baz = std::tuple{0., 1., 2., 3.};
+		TRUE_(foo[0] == 0.);
+		TRUE_(foo[1] == 1.);
+		TRUE_(foo[2] == 2.);
+		TRUE_(foo[3] == 3.);
+
+	};
 }
 
 

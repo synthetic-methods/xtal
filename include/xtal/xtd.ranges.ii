@@ -1,0 +1,164 @@
+#if XTAL_VER_(ranges == 3)
+using namespace      ::ranges;
+#else
+using namespace ::std::ranges;
+
+XTAL_TYP_(let) ::std::make_reverse_iterator;
+XTAL_TYP_(let) ::std::   make_move_iterator;
+XTAL_TYP_(let) ::ranges::          any_view;
+XTAL_TYP_(let) ::ranges::    get_categories;
+
+XTAL_VAL_(let) accumulate   = [] XTAL_1FN_(call) (fold_left);
+
+#endif
+
+template <class T>
+concept constant_range = range<T> and range<const T> and
+						       std::same_as<iterator_t<T>, iterator_t<const T>>;
+template <class T>
+concept variable_range = not constant_range<T>;
+
+
+template <class ...Xs>
+struct segment_tuple         {using type = std::tuple<Xs... >;};
+
+template <class X0, class X1>
+struct segment_tuple<X0, X1> {using type = std::pair <X0, X1>;};
+
+template <class ...Xs>
+using  segment_t = typename segment_tuple<Xs...>::type;
+
+template <std::size_t N_scale, class>
+class segment_view;
+
+template <std::size_t N_scale, random_access_range T_range>
+class segment_view<N_scale, T_range> : public view_interface<segment_view<N_scale, T_range>>
+{
+public:
+	enum scope : bool {variable=0, constant=1};
+	
+private:
+	template <scope N_scope> XTAL_TYP_(set) U_range_    = std::conditional_t<N_scope, const T_range, T_range>;
+	template <scope N_scope> XTAL_TYP_(set) U_distance_ = range_difference_t<U_range_<N_scope>>;
+	template <scope N_scope> XTAL_TYP_(set) U_sentinel_ =         sentinel_t<U_range_<N_scope>>;
+	template <scope N_scope> XTAL_TYP_(set) U_iterator_ =         iterator_t<U_range_<N_scope>>;
+	template <scope N_scope> XTAL_TYP_(set) U_iterator_traits_ = std::iterator_traits<U_iterator_<N_scope>>;
+
+	template <int N_dir>
+	XTAL_VAL_(set)
+	scale(auto &&o)
+	noexcept -> auto
+	{
+		using K = XTAL_ALL_(o);
+		XTAL_VAL_(let) K_shift = (K) std::countr_zero(N_scale);
+		XTAL_VAL_(let) K_scale = (K) 1 << K_shift;
+		XTAL_IF0
+		XTAL_0IF (0 < N_dir and N_scale == K_scale) {return XTAL_REF_(o) << K_shift;}
+		XTAL_0IF (0 < N_dir and N_scale != K_scale) {return XTAL_REF_(o)  * N_scale;}
+		XTAL_0IF (0 > N_dir and N_scale == K_scale) {return XTAL_REF_(o) >> K_shift;}
+		XTAL_0IF (0 > N_dir and N_scale != K_scale) {return XTAL_REF_(o)  / N_scale;}
+	}
+
+public:
+	template <scope N_scope>
+	struct iterator
+	{
+	private:
+		template <std::size_t    I>
+		XTAL_TYP_(set)
+		element_type = decltype(*std::begin(XTAL_ANY_(T_range)));
+
+		template <std::size_t... I>
+		XTAL_VAL_(set)
+		value_type_function(std::index_sequence<I...>)
+		noexcept -> segment_t<element_type<I>...>;
+
+		XTAL_VAL_(set)
+		value_type_function()
+		noexcept -> XTAL_ALL_(value_type_function(std::make_index_sequence<N_scale>{}));
+
+	public:
+		friend class segment_view;
+		U_iterator_<N_scope> valve;
+
+		using       value_type  = XTAL_ALL_(value_type_function());;
+		using  difference_type  = U_distance_<N_scope>;
+		using iterator_concept  = typename U_iterator_traits_<N_scope>::iterator_concept ;
+		using iterator_category = typename U_iterator_traits_<N_scope>::iterator_category;
+
+		XTAL_VAL_(return,inline,let) operator*  ()                                     const noexcept -> auto            {return dereferenced();}
+		XTAL_VAL_(return,inline,let) operator[] (difference_type n)                    const noexcept -> auto            {return *(*this + n);}
+		XTAL_VAL_(mutate,inline,let) operator+= (difference_type n)                          noexcept -> iterator &      {valve += scale<+1>(n); return *this;}
+		XTAL_VAL_(mutate,inline,let) operator-= (difference_type n)                          noexcept -> iterator &      {valve -= scale<+1>(n); return *this;}
+		XTAL_VAL_(return,inline,met) operator+  (difference_type n, iterator i)              noexcept -> iterator        {return i += n;}
+		XTAL_VAL_(return,inline,met) operator+  (iterator i, difference_type n)              noexcept -> iterator        {return i += n;}
+		XTAL_VAL_(return,inline,met) operator-  (iterator i, difference_type n)              noexcept -> iterator        {return i -= n;}
+		XTAL_VAL_(return,inline,met) operator-  (const iterator& x, const iterator& y)       noexcept -> difference_type {return scale<-1>(x.valve -   y.valve);}
+		XTAL_VAL_(return,inline,met) operator== (const iterator& x, const iterator& y)       noexcept ->            bool {return           x.valve ==  y.valve ;}
+		XTAL_VAL_(return,inline,met) operator<=>(const iterator& x, const iterator& y)       noexcept ->            auto {return           x.valve <=> y.valve ;}
+
+		XTAL_VAL_(mutate,inline,let) operator++ (   )                                        noexcept -> iterator & {                   valve += N_scale; return *this;}
+		XTAL_VAL_(mutate,inline,let) operator-- (   )                                        noexcept -> iterator & {                   valve -= N_scale; return *this;}
+		XTAL_VAL_(mutate,inline,let) operator++ (int)                                        noexcept -> iterator   {auto that = *this; valve += N_scale; return  that;}
+		XTAL_VAL_(mutate,inline,let) operator-- (int)                                        noexcept -> iterator   {auto that = *this; valve -= N_scale; return  that;}
+
+	private:
+		template <std::size_t... I>
+		XTAL_VAL_(return,inline,let)
+		dereferenced(std::index_sequence<I...>) const
+		noexcept -> value_type
+		{
+			return {valve[I]...};
+		}
+		XTAL_VAL_(return,inline,let)
+		dereferenced() const
+		noexcept -> auto
+		{
+			return dereferenced(std::make_index_sequence<N_scale>{});
+		}
+
+	};
+	template <scope N_scope>
+	struct sentinel
+	{
+		friend class segment_view;
+		U_sentinel_<N_scope> valve;
+
+		using difference_type = U_distance_<N_scope>;
+
+		template <bool O_const> requires std::sentinel_for<sentinel_t<T_range>, iterator_t<U_range_<O_const>>>
+		XTAL_VAL_(return,inline,met)
+		operator== (const iterator<O_const> &x, const sentinel &y)
+		noexcept -> bool
+		{
+			if constexpr (sized_range<T_range>) {
+				return y.valve -  x.valve < static_cast<difference_type>(N_scale);
+			}
+			else {
+				return y.valve == x.valve;
+			}
+		}
+	};
+
+
+public:
+	T_range base_range;
+
+	segment_view() noexcept requires std::default_initializable<T_range> = default;
+
+	constexpr explicit segment_view(T_range range) : base_range(std::move(range)) {};
+
+	XTAL_VAL_(return,inline,let) begin()          noexcept -> auto requires variable_range<T_range      > {return iterator<variable>(std:: begin(base_range));}
+	XTAL_VAL_(return,inline,let) begin() const    noexcept -> auto requires constant_range<T_range      > {return iterator<constant>(std:: begin(base_range));}
+	XTAL_VAL_(return,inline,let)   end()          noexcept -> auto requires variable_range<T_range      > {return iterator<variable>(std::   end(base_range));}
+	XTAL_VAL_(return,inline,let)   end() const    noexcept -> auto requires constant_range<T_range      > {return iterator<constant>(std::   end(base_range));}
+	XTAL_VAL_(return,inline,let)  size()          noexcept -> auto requires    sized_range<T_range      > {return          scale<-1>(std::  size(base_range));}
+	XTAL_VAL_(return,inline,let)  size() const    noexcept -> auto requires    sized_range<T_range const> {return          scale<-1>(std::  size(base_range));}
+
+//\
+};
+};
+template <std::size_t N_scale, random_access_iterator T_iterator>
+class segment_view<N_scale, T_iterator> : public segment_view<N_scale, subrange<T_iterator>>
+{
+};

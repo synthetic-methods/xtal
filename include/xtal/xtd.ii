@@ -12,37 +12,14 @@ namespace xtd
 /////////////////////////////////////////////////////////////////////////////////
 //using namespace std::experimental;
 
-#if XTAL_VER_(ranges == 3)
-namespace ranges        {using namespace      ::ranges;}
-namespace ranges::views {using namespace      ::ranges::views;}
-#endif
-
-#if XTAL_VER_(ranges != 3)
-namespace ranges        {using namespace ::std::ranges;}
-namespace ranges::views {using namespace ::std::ranges::views;}
-
 namespace ranges
 {
-XTAL_TYP_(let)   std::make_reverse_iterator;
-XTAL_TYP_(let)   std::   make_move_iterator;
-XTAL_TYP_(let) ::ranges::          any_view;
-XTAL_TYP_(let) ::ranges::    get_categories;
-
-XTAL_VAL_(let) accumulate   = [] XTAL_1FN_(call) (fold_left);
+#include "./xtd.ranges.ii"
 }
 namespace ranges::views
 {
-XTAL_VAL_(let) zip          = [] XTAL_1FN_(call) (zip_view);
-//\
-XTAL_VAL_(let) zip_with     = [] XTAL_1FN_(call) (zip_transform);
-XTAL_VAL_(let) zip_with     = [] XTAL_1FN_(call) (::ranges::views::zip_with);
-//\
-XTAL_VAL_(let) generate     = [] XTAL_1FN_(call) (::std::generator);
-XTAL_VAL_(let) generate     = [] XTAL_1FN_(call) (::ranges::views::generate);
-XTAL_VAL_(let) drop_exactly = [] XTAL_1FN_(call) (drop);
-XTAL_VAL_(let) take_exactly = [] XTAL_1FN_(call) (take);
+#include "./xtd.ranges.views.ii"
 }
-#endif
 
 
 ////////////////////////////////////////////////////////////////////////////////
