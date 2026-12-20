@@ -39,7 +39,7 @@ class Xtal__Conan(ConanFile):
 		check_min_cppstd(self, 20)
 
 	def requirements(self):
-		self.requires("range-v3/cci.20240905", transitive_headers=True)
+		self.requires("range-v3/cci.20261010", transitive_headers=True)
 
 	# Package:
 	no_copy_source = True
