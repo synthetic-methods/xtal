@@ -130,8 +130,8 @@ TAG_("couple")
 		auto bar = W{2.0, 0.5};
 		auto foo = bar.reflection();
 
-		TRUE_(get<0>(foo) == bar.template reflection<+1>());
-		TRUE_(get<1>(foo) == bar.template reflection<-1>());
+		TRUE_(get<0>(foo) == bar.template sum<+1>());
+		TRUE_(get<1>(foo) == bar.template sum<-1>());
 		TRUE_(get<0>(foo) == 2.5);
 		TRUE_(get<1>(foo) == 1.5);
 

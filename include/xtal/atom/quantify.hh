@@ -158,6 +158,45 @@ struct quantify
 		}
 
 
+		/*!
+		\returns	The mutually inverse `lhs +/- rhs` scaled by `reflector<N_par>()`.
+		*/
+		template <int N_dir=1>
+		XTAL_VAL_(inline,let)
+		reflect()
+		noexcept -> auto &
+		requires fixed_valued_q<A_> and in_v<size, 2>
+		{
+			auto &x = self().template element<0>();
+			auto &y = self().template element<1>();
+			auto const u = x + y;
+			auto const v = x - y;
+			x = u;
+			y = v;
+			XTAL_IF0
+			XTAL_0IF (0 <= N_dir) {x = u; y = v;}
+			XTAL_0IF (N_dir <  0) {x = v; y = u;}
+			return self();
+		}
+		template <int N_dir=1>
+		XTAL_VAL_(return,inline,let)
+		reflection() const
+		noexcept -> auto
+		requires fixed_valued_q<A_>
+		{
+			XTAL_IF0
+			XTAL_0IF (0 <= N_dir) {return S_::form_f(sum<+N_dir>(), sum<-N_dir>());}
+			XTAL_0IF (N_dir <  0) {return S_::form_f(sum<-N_dir>(), sum<+N_dir>());}
+		}
+		XTAL_VAL_(return,inline,let)
+		reflection(constant_q auto const n) const
+		noexcept -> decltype(auto)
+		requires fixed_valued_q<A_>
+		{
+			return reflection<XTAL_ALL_(n){}>();
+		}
+
+
 	//	Scalar sum:
 		template <int N_sgn=1>
 		XTAL_VAL_(return,inline,let)

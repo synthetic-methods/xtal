@@ -244,30 +244,6 @@ struct couple<Us...>
 			return self();
 		}
 
-		/*!
-		\returns	The mutually inverse `lhs +/- rhs` scaled by `reflector<N_par>()`.
-		*/
-		template <int N_dir=0>
-		XTAL_VAL_(return,inline,let)
-		reflection() const
-		noexcept -> auto
-		requires (size == 2) and fixed_valued_q<A_>
-		{
-			auto const &x = self().template element<0>();
-			auto const &y = self().template element<1>();
-			XTAL_IF0
-			XTAL_0IF (N_dir ==  0) {return S_::form_f(x + y, x - y);}
-			XTAL_0IF (N_dir ==  1) {return x + y;}
-			XTAL_0IF (N_dir == -1) {return x - y;}
-		}
-		XTAL_VAL_(return,inline,let)
-		reflection(constant_q auto const n) const
-		noexcept -> decltype(auto)
-		requires (size == 2) and fixed_valued_q<A_>
-		{
-			return reflection<XTAL_ALL_(n){}>();
-		}
-
 		XTAL_VAL_(return,inline,let)  maximum() const noexcept -> auto const & {return *xtd::ranges::max_element(self());}
 		XTAL_VAL_(return,inline,let)  minimum() const noexcept -> auto const & {return *xtd::ranges::min_element(self());}
 		XTAL_VAL_(return,inline,let)  miximum() const noexcept -> auto const & {

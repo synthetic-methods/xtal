@@ -83,6 +83,10 @@ XTAL_VAL_(let) seek_back_f = []<class ...Ts> (Ts &&...ts)
 XTAL_0FN_(to) (get<sizeof...(Ts) - 1>(std::tuple<Ts...>{XTAL_REF_(ts)...}));
 ///<\brief   Produces the  last argument of `ts...`.
 
+template <auto N>
+XTAL_VAL_(let) seek_around_f = []<class ...Ts> (Ts &&...ts)
+XTAL_0FN_(to) (get<modulo_v<sizeof...(Ts), N>>(std::tuple<Ts...>{XTAL_REF_(ts)...}));
+
 
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef XTAL_DOC
